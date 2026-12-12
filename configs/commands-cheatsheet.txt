@@ -1,0 +1,24 @@
+# Quick command cheat-sheet (replace <PLACEHOLDERS>)
+
+## Wazuh manager
+sudo /var/ossec/bin/wazuh-analysisd -t                  # validate config + rules
+sudo systemctl restart wazuh-manager
+sudo grep -i integrator /var/ossec/logs/ossec.log | tail -5
+sudo cat /var/ossec/logs/integrations.log
+sudo tail -f /var/ossec/logs/alerts/alerts.json
+sudo tail -f /var/ossec/logs/active-responses.log
+
+## Task 1 test (use a real public IP)
+logger -t sshd "Failed password for invalid user testuser from <PUBLIC_TEST_IP> port 55443 ssh2"
+
+## Windows (elevated)
+.\sysmon64.exe -accepteula -i sysmonconfig-export.xml
+gpupdate /force
+auditpol /set /subcategory:"Plug and Play Events" /success:enable
+Restart-Service -Name WazuhSvc
+
+## Kali (lab only!)
+printf "123456\npassword\nadmin\nqwerty\ntest123\nletmein\nwelcome\nabc123\n" > small.txt
+hydra -l fakeuser -P small.txt -t 4 ssh://<WAZUH_SERVER_IP>
+hydra -l fakeuser -P small.txt rdp://<WINDOWS_AGENT_IP>
+sudo journalctl -k | grep -i usb

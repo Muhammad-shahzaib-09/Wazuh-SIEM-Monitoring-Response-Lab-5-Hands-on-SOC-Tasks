@@ -1,0 +1,17 @@
+<!-- /var/ossec/etc/rules/local_rules.xml  (REFERENCE - adapt to your setup) -->
+<group name="local,abuseipdb,threat_intel,">
+
+  <!-- Shows every AbuseIPDB lookup as an alert (rule 100200 in this lab) -->
+  <rule id="100200" level="3">
+    <field name="integration">abuseipdb</field>
+    <description>AbuseIPDB: $(abuseipdb.srcip) checked, score $(abuseipdb.abuse_confidence_score)</description>
+  </rule>
+
+  <!-- OPTIONAL improvement: raise severity when the score is 50 or higher -->
+  <rule id="100201" level="10">
+    <if_sid>100200</if_sid>
+    <field name="abuseipdb.abuse_confidence_score" type="pcre2">^([5-9][0-9]|100)$</field>
+    <description>AbuseIPDB: $(abuseipdb.srcip) has a HIGH abuse score ($(abuseipdb.abuse_confidence_score))</description>
+  </rule>
+
+</group>

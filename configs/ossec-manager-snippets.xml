@@ -1,0 +1,25 @@
+<!-- Wazuh MANAGER: /var/ossec/etc/ossec.conf  - add inside <ossec_config> -->
+
+<!-- Task 1: AbuseIPDB enrichment -->
+<integration>
+  <name>custom-abuseipdb</name>
+  <api_key><YOUR_ABUSEIPDB_API_KEY></api_key>   <!-- NEVER commit the real key -->
+  <rule_id>5710</rule_id>
+  <alert_format>json</alert_format>
+</integration>
+
+<!-- Task 4A: block SSH brute-force sources on the manager for 180 s -->
+<active-response>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>5712,5763</rules_id>
+  <timeout>180</timeout>
+</active-response>
+
+<!-- Task 4B: block RDP brute-force sources on the Windows agent for 180 s -->
+<active-response>
+  <command>win_route-null</command>
+  <location>local</location>
+  <rules_id>60204</rules_id>
+  <timeout>180</timeout>
+</active-response>

@@ -1,0 +1,14 @@
+<!-- Wazuh WINDOWS AGENT: C:\Program Files (x86)\ossec-agent\ossec.conf
+     add before </ossec_config>, then run:  Restart-Service -Name WazuhSvc -->
+
+<!-- Task 2: Sysmon -->
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
+
+<!-- Task 3: PowerShell Script Block Logging (Event 4104) -->
+<localfile>
+  <location>Microsoft-Windows-PowerShell/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
