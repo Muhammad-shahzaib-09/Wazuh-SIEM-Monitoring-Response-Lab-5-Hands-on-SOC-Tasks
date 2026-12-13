@@ -11,7 +11,8 @@ pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding
 code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
-hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+.sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div><div class="sub"><a href="task-1-abuseipdb-integration.html">Task 1</a><a href="task-2-sysmon-monitoring.html">Task 2</a><a href="task-3-powershell-monitoring.html" class="on">Task 3</a><a href="task-4-bruteforce-active-response.html">Task 4</a><a href="task-5-usb-detection.html">Task 5</a></div>
 <article><h1 id="task-3-monitor-windows-powershell-activity-script-block-logging">Task 3 - Monitor Windows PowerShell Activity (Script Block Logging)</h1>
 <table>
 <thead>
@@ -43,12 +44,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 <p>Turn on <strong>PowerShell Script Block Logging</strong>, then ship Event ID <strong>4104</strong> to Wazuh.</p>
 <p><strong>Why it matters:</strong> PowerShell is one of the most abused tools in real attacks (malware droppers, "living off the land"). Script Block Logging records the <em>actual code</em> PowerShell executes - even if it was obfuscated or typed interactively.</p>
 <h2 id="2-how-it-works">2. How it works</h2>
-<pre><code> PowerShell runs code ──► Event ID 4104 &quot;Creating Scriptblock text&quot;
-        ▲                      in Microsoft-Windows-PowerShell/Operational
-   (GPO enables logging)                    │ eventchannel
-                                            ▼
-                                  Wazuh agent ──► manager ──► rule 91816 …
-</code></pre>
+<p><img alt="Figure - how Task 3 works" src="../images/flow-task3.svg" /></p>
 <h2 id="3-prerequisites">3. Prerequisites</h2>
 <ul>
 <li>Windows endpoint (Pro/Enterprise - <code>gpedit.msc</code> is not on Home editions) with an <strong>Active</strong> Wazuh agent</li>

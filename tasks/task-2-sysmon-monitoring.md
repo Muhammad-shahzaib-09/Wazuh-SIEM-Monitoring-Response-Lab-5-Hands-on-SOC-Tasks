@@ -15,12 +15,7 @@ Install **Sysmon** (System Monitor) on a Windows machine, forward its log to Waz
 
 ## 2. How it works
 
-```
- Windows process starts ──► Sysmon driver logs it ──► Microsoft-Windows-Sysmon/Operational
-                                                              │ (eventchannel)
-                                                              ▼
-                                        Wazuh agent ──► Wazuh manager ──► rules 92xxx ──► dashboard
-```
+![Figure - how Task 2 works](../images/flow-task2.svg)
 
 ## 3. Prerequisites
 - Windows endpoint with the Wazuh agent installed and **Active** in the dashboard

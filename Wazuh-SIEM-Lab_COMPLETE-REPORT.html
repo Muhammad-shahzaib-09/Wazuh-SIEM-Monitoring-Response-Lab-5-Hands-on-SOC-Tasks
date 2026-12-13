@@ -11,6 +11,7 @@ pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding
 code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+.sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
 hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="index.html">← Home</a><a href="index.html#tasks">Tasks</a><button id="t">🌓</button></div>
 <article><div class="title">
 
@@ -105,14 +106,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 <p>Whenever Wazuh raises an alert that contains a <strong>source IP</strong>, automatically ask <a href="https://www.abuseipdb.com/">AbuseIPDB</a> <em>"is this IP known to be malicious?"</em> and write the answer back into Wazuh as a <strong>new enriched alert</strong>.</p>
 <p><strong>Why it matters:</strong> a SOC analyst sees thousands of IPs. Instead of copy-pasting each one into a website, the SIEM does the lookup and shows the <em>abuse confidence score</em> next to the alert - this is a very common real SOC workflow.</p>
 <h2 id="2-how-it-works">2. How it works</h2>
-<pre><code> sshd log line ──► Wazuh rule 5710 fires ──► integratord runs custom-abuseipdb
- (failed login)    (non-existent user)        │
-                                              ▼
-                                  AbuseIPDB API  /api/v2/check
-                                              │
-                                              ▼
-              new alert: rule 100200  &quot;AbuseIPDB: &lt;IP&gt; checked, score N&quot;
-</code></pre>
+<p><img alt="Figure - how Task 1 works" src="images/flow-task1.svg" /></p>
 <h2 id="3-prerequisites">3. Prerequisites</h2>
 <ul>
 <li>A working Wazuh manager (single node is fine) and shell access with <code>sudo</code></li>
@@ -275,11 +269,7 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-oct
 <p>Install <strong>Sysmon</strong> (System Monitor) on a Windows machine, forward its log to Wazuh, and confirm that process-creation and other low-level events arrive as alerts.</p>
 <p><strong>Why it matters:</strong> the default Windows logs say very little about <em>what processes did</em>. Sysmon records process creation (Event ID 1), network connections (3), registry changes (13), DNS queries (22) and more - the raw material for most endpoint detections.</p>
 <h2 id="2-how-it-works_1">2. How it works</h2>
-<pre><code> Windows process starts ──► Sysmon driver logs it ──► Microsoft-Windows-Sysmon/Operational
-                                                              │ (eventchannel)
-                                                              ▼
-                                        Wazuh agent ──► Wazuh manager ──► rules 92xxx ──► dashboard
-</code></pre>
+<p><img alt="Figure - how Task 2 works" src="images/flow-task2.svg" /></p>
 <h2 id="3-prerequisites_1">3. Prerequisites</h2>
 <ul>
 <li>Windows endpoint with the Wazuh agent installed and <strong>Active</strong> in the dashboard</li>
@@ -401,12 +391,7 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-oct
 <p>Turn on <strong>PowerShell Script Block Logging</strong>, then ship Event ID <strong>4104</strong> to Wazuh.</p>
 <p><strong>Why it matters:</strong> PowerShell is one of the most abused tools in real attacks (malware droppers, "living off the land"). Script Block Logging records the <em>actual code</em> PowerShell executes - even if it was obfuscated or typed interactively.</p>
 <h2 id="2-how-it-works_2">2. How it works</h2>
-<pre><code> PowerShell runs code ──► Event ID 4104 &quot;Creating Scriptblock text&quot;
-        ▲                      in Microsoft-Windows-PowerShell/Operational
-   (GPO enables logging)                    │ eventchannel
-                                            ▼
-                                  Wazuh agent ──► manager ──► rule 91816 …
-</code></pre>
+<p><img alt="Figure - how Task 3 works" src="images/flow-task3.svg" /></p>
 <h2 id="3-prerequisites_2">3. Prerequisites</h2>
 <ul>
 <li>Windows endpoint (Pro/Enterprise - <code>gpedit.msc</code> is not on Home editions) with an <strong>Active</strong> Wazuh agent</li>
@@ -531,14 +516,7 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-oct
 <p>Detect <strong>SSH</strong> and <strong>RDP</strong> password-guessing attacks and make Wazuh <strong>automatically block the attacker's IP</strong> for a limited time.</p>
 <p><strong>Why it matters:</strong> brute-force is among the most common attacks against exposed services. Detection + automatic containment shortens the time an attacker can keep guessing passwords.</p>
 <h2 id="2-how-it-works_3">2. How it works</h2>
-<pre><code> Kali (Hydra) ──► many failed logins ──► Wazuh rule 5712 (SSH) / 60204 (RDP)
-                                                │
-                                                ▼
-                               Active Response: firewall-drop (Linux) / win_route-null (Windows)
-                                                │ blocks attacker IP for 180 s, then auto-unblocks
-                                                ▼
-                               alerts: 651/652 (SSH block/unblock)   655 (RDP block)
-</code></pre>
+<p><img alt="Figure - how Task 4 works" src="images/flow-task4.svg" /></p>
 <h2 id="3-prerequisites_3">3. Prerequisites</h2>
 <ul>
 <li>Wazuh manager (Linux) monitoring its own SSH logs</li>
@@ -711,9 +689,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 <p>Be alerted when a <strong>USB storage device</strong> is plugged into a Windows <strong>and</strong> a Linux endpoint.</p>
 <p><strong>Why it matters:</strong> removable media is a classic path for data theft and malware delivery. Knowing <em>when and where</em> a USB device appeared is a basic insider-threat control.</p>
 <h2 id="2-how-it-works_4">2. How it works</h2>
-<pre><code> Windows: USB plugged ► Security Event 6416 ► Wazuh rule 60227 (level 8)
- Linux  : USB plugged ► kernel/journal log  ► Wazuh rules 81101 (attached) / 81102 (disconnected)
-</code></pre>
+<p><img alt="Figure - how Task 5 works" src="images/flow-task5.svg" /></p>
 <h2 id="3-prerequisites_4">3. Prerequisites</h2>
 <ul>
 <li>Windows agent <strong>Active</strong>; elevated Command Prompt</li>

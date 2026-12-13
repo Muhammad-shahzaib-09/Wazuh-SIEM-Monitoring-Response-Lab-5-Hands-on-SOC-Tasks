@@ -11,7 +11,8 @@ pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding
 code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
-hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+.sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div><div class="sub"><a href="task-1-abuseipdb-integration.html" class="on">Task 1</a><a href="task-2-sysmon-monitoring.html">Task 2</a><a href="task-3-powershell-monitoring.html">Task 3</a><a href="task-4-bruteforce-active-response.html">Task 4</a><a href="task-5-usb-detection.html">Task 5</a></div>
 <article><h1 id="task-1-connect-abuseipdb-to-wazuh-ip-reputation-enrichment">Task 1 - Connect AbuseIPDB to Wazuh (IP reputation enrichment)</h1>
 <table>
 <thead>
@@ -43,14 +44,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 <p>Whenever Wazuh raises an alert that contains a <strong>source IP</strong>, automatically ask <a href="https://www.abuseipdb.com/">AbuseIPDB</a> <em>"is this IP known to be malicious?"</em> and write the answer back into Wazuh as a <strong>new enriched alert</strong>.</p>
 <p><strong>Why it matters:</strong> a SOC analyst sees thousands of IPs. Instead of copy-pasting each one into a website, the SIEM does the lookup and shows the <em>abuse confidence score</em> next to the alert - this is a very common real SOC workflow.</p>
 <h2 id="2-how-it-works">2. How it works</h2>
-<pre><code> sshd log line ──► Wazuh rule 5710 fires ──► integratord runs custom-abuseipdb
- (failed login)    (non-existent user)        │
-                                              ▼
-                                  AbuseIPDB API  /api/v2/check
-                                              │
-                                              ▼
-              new alert: rule 100200  &quot;AbuseIPDB: &lt;IP&gt; checked, score N&quot;
-</code></pre>
+<p><img alt="Figure - how Task 1 works" src="../images/flow-task1.svg" /></p>
 <h2 id="3-prerequisites">3. Prerequisites</h2>
 <ul>
 <li>A working Wazuh manager (single node is fine) and shell access with <code>sudo</code></li>

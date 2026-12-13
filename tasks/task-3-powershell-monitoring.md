@@ -13,13 +13,7 @@ Turn on **PowerShell Script Block Logging**, then ship Event ID **4104** to Wazu
 **Why it matters:** PowerShell is one of the most abused tools in real attacks (malware droppers, "living off the land"). Script Block Logging records the *actual code* PowerShell executes - even if it was obfuscated or typed interactively.
 
 ## 2. How it works
-```
- PowerShell runs code ──► Event ID 4104 "Creating Scriptblock text"
-        ▲                      in Microsoft-Windows-PowerShell/Operational
-   (GPO enables logging)                    │ eventchannel
-                                            ▼
-                                  Wazuh agent ──► manager ──► rule 91816 …
-```
+![Figure - how Task 3 works](../images/flow-task3.svg)
 
 ## 3. Prerequisites
 - Windows endpoint (Pro/Enterprise - `gpedit.msc` is not on Home editions) with an **Active** Wazuh agent

@@ -11,7 +11,8 @@ pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding
 code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
-hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+.sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div><div class="sub"><a href="task-1-abuseipdb-integration.html">Task 1</a><a href="task-2-sysmon-monitoring.html" class="on">Task 2</a><a href="task-3-powershell-monitoring.html">Task 3</a><a href="task-4-bruteforce-active-response.html">Task 4</a><a href="task-5-usb-detection.html">Task 5</a></div>
 <article><h1 id="task-2-monitor-windows-sysmon-events-with-wazuh">Task 2 - Monitor Windows Sysmon Events with Wazuh</h1>
 <table>
 <thead>
@@ -43,11 +44,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 <p>Install <strong>Sysmon</strong> (System Monitor) on a Windows machine, forward its log to Wazuh, and confirm that process-creation and other low-level events arrive as alerts.</p>
 <p><strong>Why it matters:</strong> the default Windows logs say very little about <em>what processes did</em>. Sysmon records process creation (Event ID 1), network connections (3), registry changes (13), DNS queries (22) and more - the raw material for most endpoint detections.</p>
 <h2 id="2-how-it-works">2. How it works</h2>
-<pre><code> Windows process starts ──► Sysmon driver logs it ──► Microsoft-Windows-Sysmon/Operational
-                                                              │ (eventchannel)
-                                                              ▼
-                                        Wazuh agent ──► Wazuh manager ──► rules 92xxx ──► dashboard
-</code></pre>
+<p><img alt="Figure - how Task 2 works" src="../images/flow-task2.svg" /></p>
 <h2 id="3-prerequisites">3. Prerequisites</h2>
 <ul>
 <li>Windows endpoint with the Wazuh agent installed and <strong>Active</strong> in the dashboard</li>

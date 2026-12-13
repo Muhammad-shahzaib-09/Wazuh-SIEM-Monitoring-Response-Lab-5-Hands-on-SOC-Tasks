@@ -57,18 +57,21 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 10px;
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .skills{display:flex;flex-wrap:wrap;gap:8px}
 .skills span{background:var(--card2);border:1px solid var(--bd);padding:4px 12px;border-radius:99px;font-size:14px}
-.mut{color:var(--mut);font-size:14px;margin:4px 0}details{margin:12px 0;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px}summary{cursor:pointer;font-weight:600}input.q{width:100%;padding:9px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--bd);background:var(--code);color:var(--tx);font:inherit}.ck{display:block;padding:6px 0}.bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:.3s}.warn{border-left:4px solid var(--ac2);padding:10px 14px;background:var(--card);border-radius:8px;color:var(--mut);font-size:14px;margin-top:30px}
+h2,h3{scroll-margin-top:70px}#nl{display:flex;gap:16px}.nav{position:sticky}.ham{display:none}.nav a.on{color:var(--ac);font-weight:700}.pn{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.lp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.lpc{display:block;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.lpc:hover{border-color:var(--ac)}.lpc b{color:var(--ac)}.lpc small{display:block;color:var(--mut)}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.gl div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:14px}.gl b{color:var(--ac);display:block}
+#top{position:fixed;right:18px;bottom:18px;display:none;z-index:15}.mut{color:var(--mut);font-size:14px;margin:4px 0}details{margin:12px 0;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px}summary{cursor:pointer;font-weight:600}input.q{width:100%;padding:9px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--bd);background:var(--code);color:var(--tx);font:inherit}.ck{display:block;padding:6px 0}.bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:.3s}.warn{border-left:4px solid var(--ac2);padding:10px 14px;background:var(--card);border-radius:8px;color:var(--mut);font-size:14px;margin-top:30px}
 footer{text-align:center;color:var(--mut);padding:30px 0;border-top:1px solid var(--bd);font-size:14px}
 #lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;padding:20px}
 #lb.on{display:flex}#lb img{max-width:96vw;max-height:80vh;border-radius:8px;background:#fff}
 #lb p{color:#fff;max-width:900px;text-align:center}#lb button{position:absolute;top:14px;background:#222;border:1px solid #555;color:#fff;border-radius:8px;padding:6px 14px}
 #lb .x{right:16px}#lb .p{left:16px;top:50%}#lb .n{right:16px;top:50%}
-@media(max-width:640px){.arch{grid-template-columns:1fr}.nav a{display:none}}
+@media(max-width:860px){.ham{display:inline-block}#nl{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--card);padding:12px 20px;border-bottom:1px solid var(--bd)}#nl.open{display:flex}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="nav"><b>🛡️ Wazuh SIEM Lab</b><a href="#env">Lab</a><a href="#tasks">Tasks</a><a href="#rules">Rules</a><a href="#build">Build it</a><a href="#results">Results</a><a href="#mitre">MITRE</a><a href="#docs">Docs</a><button class="tbtn" id="theme" aria-label="Toggle theme">🌓</button></header>
+<header class="nav"><b>🛡️ Wazuh SIEM Lab</b><nav id="nl"><a href="#start">Start here</a><a href="#env">Lab</a><a href="#tasks">Tasks</a><a href="#rules">Rules</a><a href="#build">Build</a><a href="#gloss">Glossary</a><a href="#faq">FAQ</a><a href="#docs">Docs</a></nav><button class="tbtn" id="theme" aria-label="Toggle theme">🌓</button><button class="tbtn ham" id="hb" aria-label="Menu">☰</button></header>
 <main>
 <section class="hero">
   <div class="badges"><span class="badge">Wazuh 4.14</span><span class="badge">Sysmon</span><span class="badge">Windows 11</span><span class="badge">Kali Linux</span><span class="badge">Beginner → Intermediate</span></div>
@@ -83,6 +86,12 @@ footer{text-align:center;color:var(--mut);padding:30px 0;border-top:1px solid va
   <div class="btns"><a class="btn" href="#tasks">Explore the tasks</a><a class="btn o" href="Wazuh-SIEM-Lab_COMPLETE-REPORT.pdf">Full report (PDF)</a><a class="btn o" href="README.html">README</a></div>
 </section>
 
+<h2 id="start">Start here <small>new to SIEM? read this first</small></h2>
+<div class="two">
+<div class="card"><h3 style="margin-top:0">What is this?</h3><p>A SIEM collects logs from many computers and raises alerts when something suspicious happens. In this lab, <b>Wazuh</b> watches a Windows PC and a Linux machine, detects attacks you simulate, and even blocks the attacker automatically.</p></div>
+<div class="card"><h3 style="margin-top:0">Who is it for?</h3><p>Beginners who want hands-on SOC practice. No prior SIEM experience is needed: every task explains <i>why</i> before <i>how</i>, shows the commands, the expected result and what to do if it fails.</p></div>
+<div class="card"><h3 style="margin-top:0">What you need</h3><ul class="tk"><li>A PC with about 16 GB RAM</li><li>3 VMs: Wazuh server (Ubuntu), Windows 11, Kali Linux</li><li>Free AbuseIPDB account (Task 1)</li><li>A throw-away USB drive (Task 5)</li></ul></div></div>
+<h3>Suggested learning path <small class="mut">do the tasks in order, later ones reuse earlier setup</small></h3><div class="lp" id="lp"></div>
 <h2 id="env">Lab environment</h2>
 <div class="card" style="padding:0;overflow:hidden"><img src="images/architecture.svg" alt="Lab architecture diagram" style="width:100%;display:block"></div>
 
@@ -116,11 +125,14 @@ footer{text-align:center;color:var(--mut);padding:30px 0;border-top:1px solid va
  <tr><td>T1200 · T1052.001</td><td>Hardware Additions · Exfiltration over USB</td></tr></table></div></div>
 </div>
 
+<h2 id="gloss">Glossary <small>the words you will meet</small></h2><div class="gl" id="gl"></div>
+<h2 id="faq">FAQ</h2><div id="fq"></div>
 <h2 id="docs">Step-by-step guides</h2>
 <div class="card"><div class="row" id="docs-links"></div><div class="row"><a href="configs/">configs/</a><a href="Wazuh-SIEM-Lab_COMPLETE-REPORT.html">Combined report (MD)</a><a href="LINKEDIN_POST.html">LinkedIn text</a></div></div>
 
 <div class="warn">⚠️ Educational lab. Only test on systems you own or have written permission to test. IPs shown are private lab addresses; API keys and personal data were removed from all screenshots.</div>
 </main>
+<button class="tbtn" id="top" aria-label="Back to top">↑ Top</button>
 <footer>Built by <b>Muhammad Shahzaib</b> · BS Cyber Security · aspiring SOC Analyst · <a href="https://www.linkedin.com/in/muhammad-shahzaib-jatt">LinkedIn</a><br>PSEB Digital Security &amp; Cybersecurity programme, Lahore</footer>
 
 <div id="lb" role="dialog" aria-modal="true"><button class="x">✕ Close</button><button class="p">◀</button><img alt=""><p></p><button class="n">▶</button></div>
@@ -204,7 +216,7 @@ function render(i){
   p.append(el('h4',null,'Evidence'));const g=el('div','gal');shots=k.img;
   k.img.forEach((m,j)=>{const f=el('figure'),im=el('img');im.src='images/'+m[0]+'.png';im.alt=m[1];im.loading='lazy';f.append(im,el('figcaption',null,m[1]));f.onclick=()=>lb(j);g.append(f)});
   p.append(g);const d=el('details');d.append(el('summary',null,'Troubleshooting ('+x.tr.length+')'));x.tr.forEach(t=>{const q=el('p','mut');q.append(Object.assign(el('b'),{textContent:t[0]+': '}),document.createTextNode(t[1]));d.append(q)});p.append(d,el('h4',null,'Key takeaways'));const u=el('ul','tk');k.tk.forEach(x=>u.append(el('li',null,x)));p.append(u);
-  history.replaceState(null,'','#task-'+k.n);
+  const pn=el('div','pn'),pb=(j,t)=>{const b=el('button','tbtn',t);b.onclick=()=>{render(j);$('#tasks').scrollIntoView()};return b};pn.append(i>0?pb(i-1,'← Task '+i):el('span'),el('span','mut','Task '+k.n+' of '+T.length),i<T.length-1?pb(i+1,'Task '+(i+2)+' →'):el('span'));p.append(pn);history.replaceState(null,'','#task-'+k.n);
 }
 const tabs=$('#tabs');T.forEach((k,i)=>{const b=el('button','tab',`${k.n}. ${k.t}`);b.setAttribute('role','tab');b.onclick=()=>render(i);tabs.append(b)});
 const dl=$('#docs-links');T.forEach(k=>{const a=el('a',null,`Task ${k.n}`);a.href=k.f;dl.append(a)});
@@ -219,6 +231,14 @@ try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s;else if(matc
 tg.onclick=()=>{const v=root.dataset.theme==='light'?'dark':'light';root.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const t=+e.target.dataset.n;let n=0;const iv=setInterval(()=>{e.target.textContent=++n;if(n>=t)clearInterval(iv)},60)}));
 document.querySelectorAll('[data-n]').forEach(x=>io.observe(x));
+const G=[["SIEM","Security Information and Event Management: collects logs, correlates them and raises alerts."],["Wazuh manager","The server that receives events, applies rules and stores alerts."],["Agent","Small program on each endpoint that sends its logs to the manager."],["Rule / alert","A rule describes suspicious behaviour; when logs match it, an alert appears in the dashboard."],["Rule level","Severity from 0 to 15. Level 10+ is high (for example brute-force)."],["Active Response","An automatic action Wazuh runs on an alert, such as blocking an IP for 180 s."],["Sysmon","Microsoft tool that logs process creation, network, registry and DNS activity."],["Event ID","Number Windows gives each log type, e.g. 4104 PowerShell script, 6416 new USB device."],["Threat intelligence","Outside knowledge about bad IPs or files, here from AbuseIPDB."],["Brute force","Trying many passwords until one works."],["ossec.conf","Main Wazuh configuration file on the manager and on every agent."],["Hydra","Password-guessing tool used only against your own lab machines."]];
+const gl=$('#gl');G.forEach(g=>{const d=el('div');d.append(el('b',null,g[0]),document.createTextNode(g[1]));gl.append(d)});
+const Q=[["Do I need to pay for anything?","Wazuh is open source. AbuseIPDB has a free plan with a daily request limit, which is enough for this lab."],["How much RAM do I need?","About 16 GB on the host is recommended to run the Wazuh server, Windows and Kali VMs together."],["My Windows is the Home edition.","gpedit.msc is missing there. Task 3 troubleshooting shows the registry setting that does the same."],["Is it legal to run Hydra?","Only against machines you own or have written permission to test. Keep the lab isolated."],["Something does not work. Where do I look?","Open the task and expand its Troubleshooting box. Most issues are typos in ossec.conf or a service that was not restarted."],["Can I publish my own version?","Yes. Never publish API keys or public IPs, and rotate a key if it ever appeared in a screenshot."]];
+const fq=$('#fq');Q.forEach(q=>{const d=el('details');d.append(el('summary',null,q[0]),el('p','mut',q[1]));fq.append(d)});
+const lp=$('#lp');T.forEach((k,i)=>{const a=el('a','lpc');a.href='#tasks';a.onclick=()=>render(i);a.append(el('b',null,'Task '+k.n),document.createTextNode(' '+k.t),el('small',null,'★'.repeat(k.lv)+'☆'.repeat(3-k.lv)+' · '+X[k.n].time));lp.append(a)});
+const nl=$('#nl'),links=[...nl.querySelectorAll('a')];$('#hb').onclick=()=>nl.classList.toggle('open');links.forEach(a=>a.onclick=()=>nl.classList.remove('open'));
+const tp=$('#top');tp.onclick=()=>scrollTo({top:0});
+addEventListener('scroll',()=>{tp.style.display=scrollY>600?'block':'none';let cur=null;links.forEach(a=>{const t=$(a.hash);if(t&&t.offsetTop<=scrollY+110)cur=a});links.forEach(a=>a.classList.toggle('on',a===cur))},{passive:true});
 </script>
 </body>
 </html>

@@ -58,15 +58,7 @@ Whenever Wazuh raises an alert that contains a **source IP**, automatically ask 
 
 ## 2. How it works
 
-```
- sshd log line ──► Wazuh rule 5710 fires ──► integratord runs custom-abuseipdb
- (failed login)    (non-existent user)        │
-                                              ▼
-                                  AbuseIPDB API  /api/v2/check
-                                              │
-                                              ▼
-              new alert: rule 100200  "AbuseIPDB: <IP> checked, score N"
-```
+![Figure - how Task 1 works](images/flow-task1.svg)
 
 ## 3. Prerequisites
 
@@ -202,12 +194,7 @@ Install **Sysmon** (System Monitor) on a Windows machine, forward its log to Waz
 
 ## 2. How it works
 
-```
- Windows process starts ──► Sysmon driver logs it ──► Microsoft-Windows-Sysmon/Operational
-                                                              │ (eventchannel)
-                                                              ▼
-                                        Wazuh agent ──► Wazuh manager ──► rules 92xxx ──► dashboard
-```
+![Figure - how Task 2 works](images/flow-task2.svg)
 
 ## 3. Prerequisites
 - Windows endpoint with the Wazuh agent installed and **Active** in the dashboard
@@ -313,13 +300,7 @@ Turn on **PowerShell Script Block Logging**, then ship Event ID **4104** to Wazu
 **Why it matters:** PowerShell is one of the most abused tools in real attacks (malware droppers, "living off the land"). Script Block Logging records the *actual code* PowerShell executes - even if it was obfuscated or typed interactively.
 
 ## 2. How it works
-```
- PowerShell runs code ──► Event ID 4104 "Creating Scriptblock text"
-        ▲                      in Microsoft-Windows-PowerShell/Operational
-   (GPO enables logging)                    │ eventchannel
-                                            ▼
-                                  Wazuh agent ──► manager ──► rule 91816 …
-```
+![Figure - how Task 3 works](images/flow-task3.svg)
 
 ## 3. Prerequisites
 - Windows endpoint (Pro/Enterprise - `gpedit.msc` is not on Home editions) with an **Active** Wazuh agent
@@ -435,15 +416,7 @@ Detect **SSH** and **RDP** password-guessing attacks and make Wazuh **automatica
 **Why it matters:** brute-force is among the most common attacks against exposed services. Detection + automatic containment shortens the time an attacker can keep guessing passwords.
 
 ## 2. How it works
-```
- Kali (Hydra) ──► many failed logins ──► Wazuh rule 5712 (SSH) / 60204 (RDP)
-                                                │
-                                                ▼
-                               Active Response: firewall-drop (Linux) / win_route-null (Windows)
-                                                │ blocks attacker IP for 180 s, then auto-unblocks
-                                                ▼
-                               alerts: 651/652 (SSH block/unblock)   655 (RDP block)
-```
+![Figure - how Task 4 works](images/flow-task4.svg)
 
 ## 3. Prerequisites
 - Wazuh manager (Linux) monitoring its own SSH logs
@@ -617,10 +590,7 @@ Be alerted when a **USB storage device** is plugged into a Windows **and** a Lin
 **Why it matters:** removable media is a classic path for data theft and malware delivery. Knowing *when and where* a USB device appeared is a basic insider-threat control.
 
 ## 2. How it works
-```
- Windows: USB plugged ► Security Event 6416 ► Wazuh rule 60227 (level 8)
- Linux  : USB plugged ► kernel/journal log  ► Wazuh rules 81101 (attached) / 81102 (disconnected)
-```
+![Figure - how Task 5 works](images/flow-task5.svg)
 
 ## 3. Prerequisites
 - Windows agent **Active**; elevated Command Prompt

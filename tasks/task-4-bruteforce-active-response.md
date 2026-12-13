@@ -13,15 +13,7 @@ Detect **SSH** and **RDP** password-guessing attacks and make Wazuh **automatica
 **Why it matters:** brute-force is among the most common attacks against exposed services. Detection + automatic containment shortens the time an attacker can keep guessing passwords.
 
 ## 2. How it works
-```
- Kali (Hydra) ──► many failed logins ──► Wazuh rule 5712 (SSH) / 60204 (RDP)
-                                                │
-                                                ▼
-                               Active Response: firewall-drop (Linux) / win_route-null (Windows)
-                                                │ blocks attacker IP for 180 s, then auto-unblocks
-                                                ▼
-                               alerts: 651/652 (SSH block/unblock)   655 (RDP block)
-```
+![Figure - how Task 4 works](../images/flow-task4.svg)
 
 ## 3. Prerequisites
 - Wazuh manager (Linux) monitoring its own SSH logs

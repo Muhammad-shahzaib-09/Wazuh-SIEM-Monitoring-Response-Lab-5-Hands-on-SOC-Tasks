@@ -15,15 +15,7 @@ Whenever Wazuh raises an alert that contains a **source IP**, automatically ask 
 
 ## 2. How it works
 
-```
- sshd log line ──► Wazuh rule 5710 fires ──► integratord runs custom-abuseipdb
- (failed login)    (non-existent user)        │
-                                              ▼
-                                  AbuseIPDB API  /api/v2/check
-                                              │
-                                              ▼
-              new alert: rule 100200  "AbuseIPDB: <IP> checked, score N"
-```
+![Figure - how Task 1 works](../images/flow-task1.svg)
 
 ## 3. Prerequisites
 

@@ -13,10 +13,7 @@ Be alerted when a **USB storage device** is plugged into a Windows **and** a Lin
 **Why it matters:** removable media is a classic path for data theft and malware delivery. Knowing *when and where* a USB device appeared is a basic insider-threat control.
 
 ## 2. How it works
-```
- Windows: USB plugged ► Security Event 6416 ► Wazuh rule 60227 (level 8)
- Linux  : USB plugged ► kernel/journal log  ► Wazuh rules 81101 (attached) / 81102 (disconnected)
-```
+![Figure - how Task 5 works](../images/flow-task5.svg)
 
 ## 3. Prerequisites
 - Windows agent **Active**; elevated Command Prompt
