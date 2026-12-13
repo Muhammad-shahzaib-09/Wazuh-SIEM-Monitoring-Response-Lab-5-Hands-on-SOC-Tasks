@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 455" font-family="Segoe UI, Roboto, Arial, sans-serif" role="img" aria-label="Wazuh lab architecture: Wazuh server, Windows 11 and Kali agents, AbuseIPDB">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#121d36"/></linearGradient>
+<linearGradient id="hd" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+<marker id="g" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#34d399"/></marker>
+<marker id="o" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#f59e0b"/></marker>
+<marker id="r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#f87171"/></marker>
+<marker id="p" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a78bfa"/></marker>
+</defs>
+<rect width="800" height="455" rx="18" fill="url(#bg)" stroke="#223252"/>
+<text x="28" y="38" fill="#e6edf7" font-size="18" font-weight="700">Wazuh SIEM Lab · Architecture</text>
+<rect x="28" y="46" width="150" height="3" rx="2" fill="url(#hd)"/>
+
+<rect x="250" y="62" width="300" height="108" rx="14" fill="#111a2e" stroke="#38bdf8" stroke-width="2"/>
+<text x="400" y="92" fill="#38bdf8" font-size="17" font-weight="700" text-anchor="middle">Wazuh Server · Ubuntu</text>
+<text x="400" y="116" fill="#e6edf7" font-size="13" text-anchor="middle">Manager · Indexer · Dashboard</text>
+<text x="400" y="138" fill="#f59e0b" font-size="12" text-anchor="middle">custom-abuseipdb · Active Response</text>
+<text x="400" y="158" fill="#93a4c0" font-size="11" text-anchor="middle">Tasks 1 · 4</text>
+
+<rect x="620" y="76" width="150" height="80" rx="14" fill="#111a2e" stroke="#a78bfa" stroke-width="2"/>
+<text x="695" y="108" fill="#a78bfa" font-size="15" font-weight="700" text-anchor="middle">AbuseIPDB API</text>
+<text x="695" y="130" fill="#93a4c0" font-size="12" text-anchor="middle">IP reputation score</text>
+<path d="M550 116 H618" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#p)"/>
+<text x="584" y="108" fill="#a78bfa" font-size="11" text-anchor="middle">HTTPS</text>
+
+<rect x="60" y="282" width="290" height="124" rx="14" fill="#111a2e" stroke="#34d399" stroke-width="2"/>
+<text x="205" y="312" fill="#34d399" font-size="16" font-weight="700" text-anchor="middle">Windows 11 Pro · Agent</text>
+<text x="205" y="336" fill="#e6edf7" font-size="12" text-anchor="middle">Wazuh agent 4.14.10 · Sysmon</text>
+<text x="205" y="356" fill="#e6edf7" font-size="12" text-anchor="middle">PowerShell 4104 · RDP · USB (PnP)</text>
+<text x="205" y="388" fill="#93a4c0" font-size="11" text-anchor="middle">Tasks 2 · 3 · 4 (RDP) · 5</text>
+
+<rect x="450" y="282" width="290" height="124" rx="14" fill="#111a2e" stroke="#34d399" stroke-width="2"/>
+<text x="595" y="312" fill="#34d399" font-size="16" font-weight="700" text-anchor="middle">Kali Linux · Agent</text>
+<text x="595" y="336" fill="#e6edf7" font-size="12" text-anchor="middle">Wazuh agent · journald / kernel logs</text>
+<text x="595" y="356" fill="#f87171" font-size="12" text-anchor="middle">Hydra attacker (own lab only)</text>
+<text x="595" y="388" fill="#93a4c0" font-size="11" text-anchor="middle">Tasks 4 (SSH) · 5</text>
+
+<path d="M175 282 V228 H285 V172" stroke="#34d399" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+<path d="M315 172 V250 H215 V280" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" fill="none" marker-end="url(#o)"/>
+<path d="M625 282 V228 H515 V172" stroke="#34d399" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+<path d="M485 172 V250 H585 V280" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" fill="none" marker-end="url(#o)"/>
+<text x="182" y="220" fill="#34d399" font-size="11">events · 1514/tcp</text>
+<text x="222" y="266" fill="#f59e0b" font-size="11">active response</text>
+<text x="520" y="220" fill="#34d399" font-size="11">events · 1514/tcp</text>
+<text x="492" y="266" fill="#f59e0b" font-size="11">active response</text>
+
+<path d="M450 344 H352" stroke="#f87171" stroke-width="2" stroke-dasharray="4 4" fill="none" marker-end="url(#r)"/>
+<text x="401" y="336" fill="#f87171" font-size="11" text-anchor="middle">Hydra</text>
+
+<g font-size="11" fill="#93a4c0">
+<path d="M40 436 H66" stroke="#34d399" stroke-width="2.5"/><text x="72" y="440">log events</text>
+<path d="M170 436 H196" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/><text x="202" y="440">automatic block (180 s)</text>
+<path d="M370 436 H396" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/><text x="402" y="440">threat-intel lookup</text>
+<path d="M545 436 H571" stroke="#f87171" stroke-width="2" stroke-dasharray="4 4"/><text x="577" y="440">simulated attack</text>
+</g>
+</svg>

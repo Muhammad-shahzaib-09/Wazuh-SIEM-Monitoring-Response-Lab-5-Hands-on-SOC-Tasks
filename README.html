@@ -95,18 +95,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 <blockquote>
 <p>The IPs above are <strong>private lab addresses</strong> (RFC 1918) and are not reachable from the internet. Public IPs, API keys and personal identifiers have been removed or blacked out from all screenshots.</p>
 </blockquote>
-<pre><code>                    ┌──────────────────────────────┐
-                    │  Wazuh Server (Ubuntu)       │
-                    │  manager + indexer + dashboard│
-                    └───────▲───────────▲──────────┘
-                            │ 1514/tcp  │ 1514/tcp
-              events        │           │        events
-   ┌────────────────────────┴──┐     ┌──┴─────────────────────────┐
-   │ Windows 11 endpoint       │     │ Kali Linux endpoint        │
-   │ Sysmon · PowerShell logs  │     │ journald / kernel USB logs │
-   │ RDP · USB (PnP) auditing  │     │ (also used for Hydra tests)│
-   └───────────────────────────┘     └────────────────────────────┘
-</code></pre>
+<p><img alt="Lab architecture" src="images/architecture.svg" /></p>
 <h2 id="how-to-follow-along">🚀 How to follow along</h2>
 <ol>
 <li>Build the lab above (a Wazuh server VM + one Windows VM + one Kali VM is enough; 16 GB RAM host recommended).</li>

@@ -32,19 +32,7 @@ Completed as part of the **PSEB Digital Security & Cybersecurity** programme (La
 
 > The IPs above are **private lab addresses** (RFC 1918) and are not reachable from the internet. Public IPs, API keys and personal identifiers have been removed or blacked out from all screenshots.
 
-```
-                    ┌──────────────────────────────┐
-                    │  Wazuh Server (Ubuntu)       │
-                    │  manager + indexer + dashboard│
-                    └───────▲───────────▲──────────┘
-                            │ 1514/tcp  │ 1514/tcp
-              events        │           │        events
-   ┌────────────────────────┴──┐     ┌──┴─────────────────────────┐
-   │ Windows 11 endpoint       │     │ Kali Linux endpoint        │
-   │ Sysmon · PowerShell logs  │     │ journald / kernel USB logs │
-   │ RDP · USB (PnP) auditing  │     │ (also used for Hydra tests)│
-   └───────────────────────────┘     └────────────────────────────┘
-```
+![Lab architecture](images/architecture.svg)
 
 ## 🚀 How to follow along
 1. Build the lab above (a Wazuh server VM + one Windows VM + one Kali VM is enough; 16 GB RAM host recommended).

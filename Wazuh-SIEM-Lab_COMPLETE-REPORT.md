@@ -36,19 +36,7 @@
 
 > The IPs above are **private lab addresses** (RFC 1918) and are not reachable from the internet. Public IPs, API keys and personal identifiers have been removed or blacked out from all screenshots.
 
-```
-                    ┌──────────────────────────────┐
-                    │  Wazuh Server (Ubuntu)       │
-                    │  manager + indexer + dashboard│
-                    └───────▲───────────▲──────────┘
-                            │ 1514/tcp  │ 1514/tcp
-              events        │           │        events
-   ┌────────────────────────┴──┐     ┌──┴─────────────────────────┐
-   │ Windows 11 endpoint       │     │ Kali Linux endpoint        │
-   │ Sysmon · PowerShell logs  │     │ journald / kernel USB logs │
-   │ RDP · USB (PnP) auditing  │     │ (also used for Hydra tests)│
-   └───────────────────────────┘     └────────────────────────────┘
-```
+![Lab architecture](images/architecture.svg)
 
 
 <a id="task-1"></a>
