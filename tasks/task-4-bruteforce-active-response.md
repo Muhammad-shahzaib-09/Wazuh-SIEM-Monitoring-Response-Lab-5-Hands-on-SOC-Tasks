@@ -179,4 +179,4 @@ Hydra warns that RDP dislikes many parallel connections (use `-t 1`-`4`) and tha
 > **Lab safety note:** everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.
 
 ---
-⬅️ [Previous: Task 4](task-3-powershell-monitoring.md) · [🏠 Back to README](../README.md) · [Next: Task 5](task-5-usb-detection.md) ➡️
+⬅️ [Previous: Task 3](task-3-powershell-monitoring.md) · [🏠 Back to README](../README.md) · [Next: Task 5](task-5-usb-detection.md) ➡️

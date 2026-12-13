@@ -22,6 +22,7 @@ What I took away:
 Every task has commands, annotated screenshots, expected output and troubleshooting, so beginners can follow along. Secrets and public IPs are removed.
 
 📂 Full write-up on GitHub: <PASTE_REPO_LINK>
+🌐 Interactive walkthrough: <PASTE_GITHUB_PAGES_LINK>
 
 I'm actively looking for **SOC Analyst / IT Security** roles - feedback and opportunities are very welcome! 🙌
 

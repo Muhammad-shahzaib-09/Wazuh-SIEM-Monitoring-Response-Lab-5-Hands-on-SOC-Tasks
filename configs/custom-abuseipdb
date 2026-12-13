@@ -20,6 +20,7 @@ import sys
 import json
 import socket
 import ipaddress
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -65,8 +66,13 @@ def main():
     req = urllib.request.Request(
         "{0}?{1}".format(API_URL, query),
         headers={"Key": api_key, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        data = json.load(resp)["data"]
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.load(resp)["data"]
+    except (urllib.error.URLError, ValueError, KeyError) as exc:
+        # e.g. HTTP 429 (daily quota), timeout, bad JSON - log and exit cleanly
+        sys.stderr.write("custom-abuseipdb: lookup failed for {0}: {1}\n".format(srcip, exc))
+        return
 
     rule = alert.get("rule", {})
     msg = {

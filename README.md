@@ -6,6 +6,8 @@ A hands-on, **reproducible** SOC lab built with **Wazuh**. Five tasks take you f
 
 Completed as part of the **PSEB Digital Security & Cybersecurity** programme (Lahore).
 
+🌐 **Live interactive page:** `https://YOUR-USERNAME.github.io/wazuh-siem-lab/` *(replace with your own GitHub username after enabling Pages)*
+
 ## 📚 Tasks
 
 | # | Task | Level | Guide |
@@ -52,6 +54,7 @@ Completed as part of the **PSEB Digital Security & Cybersecurity** programme (La
 
 ## 📁 Repository structure
 ```
+├── index.html                                   ← interactive GitHub Pages site
 ├── README.md
 ├── Wazuh-SIEM-Lab_COMPLETE-REPORT.md / .pdf   ← all tasks combined
 ├── tasks/                                       ← one guide per task

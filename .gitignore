@@ -2,3 +2,7 @@
 *.key
 .env
 ossec.conf
+
+.DS_Store
+Thumbs.db
+*.bak

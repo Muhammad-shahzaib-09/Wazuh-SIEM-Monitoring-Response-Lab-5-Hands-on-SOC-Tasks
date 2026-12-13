@@ -120,4 +120,4 @@ Select the `kali` agent and search `usb`.
 > **Lab safety note:** everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.
 
 ---
-⬅️ [Previous: Task 5](task-4-bruteforce-active-response.md) · [🏠 Back to README](../README.md)
+⬅️ [Previous: Task 4](task-4-bruteforce-active-response.md) · [🏠 Back to README](../README.md)

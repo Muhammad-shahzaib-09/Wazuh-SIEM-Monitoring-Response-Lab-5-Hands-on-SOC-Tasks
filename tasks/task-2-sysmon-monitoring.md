@@ -110,4 +110,4 @@ Wazuh's built-in Sysmon rules (92xxx family) map events to attacker behaviour. A
 > **Lab safety note:** everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.
 
 ---
-⬅️ [Previous: Task 2](task-1-abuseipdb-integration.md) · [🏠 Back to README](../README.md) · [Next: Task 3](task-3-powershell-monitoring.md) ➡️
+⬅️ [Previous: Task 1](task-1-abuseipdb-integration.md) · [🏠 Back to README](../README.md) · [Next: Task 3](task-3-powershell-monitoring.md) ➡️

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wazuh SIEM Monitoring &amp; Response Lab</title>
+<meta name="description" content="Hands-on SOC lab with Wazuh: AbuseIPDB enrichment, Sysmon, PowerShell logging, SSH/RDP brute-force active response and USB detection.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--card2:#16223b;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--ac2:#f59e0b;--ok:#34d399;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--card2:#eef3fa;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--ac2:#b45309;--ok:#047857;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}
+header.nav{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.nav b{margin-right:auto}.nav a{text-decoration:none;font-size:14px;color:var(--mut)}.nav a:hover{color:var(--ac)}
+button{font:inherit;cursor:pointer;color:var(--tx)}
+.tbtn{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:4px 10px}
+main{max-width:1050px;margin:auto;padding:0 20px 60px}
+.hero{padding:56px 0 24px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,46px);margin:.2em 0;line-height:1.15}
+.hero h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:680px;margin:8px auto}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0}
+.badge{border:1px solid var(--bd);background:var(--card);padding:3px 12px;border-radius:99px;font-size:13px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:30px;color:var(--ac)}.stat small{color:var(--mut)}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:9px 18px;border-radius:10px;text-decoration:none;font-weight:600;background:var(--ac);color:#04121f}
+.btn.o{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+h2{font-size:26px;margin:54px 0 14px}h2 small{color:var(--mut);font-size:14px;font-weight:400}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.arch{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:stretch}
+.node{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:14px}
+.node b{display:block;color:var(--ac)}.node.top{grid-column:1/-1;text-align:center;border-color:var(--ac)}
+.node.mid{grid-column:span 1}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 14px}
+.tab.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chip{font:13px ui-monospace,Consolas,monospace;background:var(--card2);border:1px solid var(--bd);border-radius:6px;padding:1px 8px;color:var(--ac2)}
+.lvl{color:var(--ac2);letter-spacing:2px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
+.step{flex:1 1 150px;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:14px;transition:.25s}
+.step.on{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 40%,transparent);transform:translateY(-3px)}
+.step i{font-style:normal;color:var(--mut);display:block;font-size:12px}
+.arrow{color:var(--mut)}
+pre{position:relative;margin:10px 0;background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 70px 12px 14px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+pre button{position:absolute;top:8px;right:8px;font-size:12px;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:2px 8px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
+.gal figure{margin:0;background:var(--card2);border:1px solid var(--bd);border-radius:12px;overflow:hidden;cursor:zoom-in}
+.gal img{width:100%;height:150px;object-fit:cover;object-position:top;display:block}
+.gal figcaption{padding:8px 10px;font-size:13px;color:var(--mut)}
+ul.tk{padding-left:20px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.skills span{background:var(--card2);border:1px solid var(--bd);padding:4px 12px;border-radius:99px;font-size:14px}
+.mut{color:var(--mut);font-size:14px;margin:4px 0}details{margin:12px 0;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px}summary{cursor:pointer;font-weight:600}input.q{width:100%;padding:9px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--bd);background:var(--code);color:var(--tx);font:inherit}.ck{display:block;padding:6px 0}.bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:.3s}.warn{border-left:4px solid var(--ac2);padding:10px 14px;background:var(--card);border-radius:8px;color:var(--mut);font-size:14px;margin-top:30px}
+footer{text-align:center;color:var(--mut);padding:30px 0;border-top:1px solid var(--bd);font-size:14px}
+#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:50;padding:20px}
+#lb.on{display:flex}#lb img{max-width:96vw;max-height:80vh;border-radius:8px;background:#fff}
+#lb p{color:#fff;max-width:900px;text-align:center}#lb button{position:absolute;top:14px;background:#222;border:1px solid #555;color:#fff;border-radius:8px;padding:6px 14px}
+#lb .x{right:16px}#lb .p{left:16px;top:50%}#lb .n{right:16px;top:50%}
+@media(max-width:640px){.arch{grid-template-columns:1fr}.nav a{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="nav"><b>🛡️ Wazuh SIEM Lab</b><a href="#env">Lab</a><a href="#tasks">Tasks</a><a href="#rules">Rules</a><a href="#build">Build it</a><a href="#results">Results</a><a href="#mitre">MITRE</a><a href="#docs">Docs</a><button class="tbtn" id="theme" aria-label="Toggle theme">🌓</button></header>
+<main>
+<section class="hero">
+  <div class="badges"><span class="badge">Wazuh 4.14</span><span class="badge">Sysmon</span><span class="badge">Windows 11</span><span class="badge">Kali Linux</span><span class="badge">Beginner → Intermediate</span></div>
+  <h1><span>Wazuh SIEM</span> Monitoring &amp; Response Lab</h1>
+  <p>A hands-on, reproducible SOC lab: five tasks that go from log collection to <b>automated incident response</b>, with commands, annotated evidence and troubleshooting for every step.</p>
+  <div class="stats">
+    <div class="stat"><b data-n="5">0</b><small>Tasks</small></div>
+    <div class="stat"><b data-n="3">0</b><small>Endpoints</small></div>
+    <div class="stat"><b data-n="27">0</b><small>Annotated screenshots</small></div>
+    <div class="stat"><b data-n="13">0</b><small>Wazuh rules exercised</small></div>
+  </div>
+  <div class="btns"><a class="btn" href="#tasks">Explore the tasks</a><a class="btn o" href="Wazuh-SIEM-Lab_COMPLETE-REPORT.pdf">Full report (PDF)</a><a class="btn o" href="README.md">README</a></div>
+</section>
+
+<h2 id="env">Lab environment</h2>
+<div class="card arch">
+  <div class="node top"><b>Wazuh Server · Ubuntu</b>Manager + Indexer + Dashboard · AbuseIPDB integration · Active Response</div>
+  <div class="node"><b>Windows 11 Pro</b>Agent v4.14.10 · Sysmon · PowerShell logs · RDP · USB (PnP) auditing</div>
+  <div class="node"><b>⇅ 1514/tcp</b>Agents ship events to the manager; the manager can push active-response commands back.</div>
+  <div class="node"><b>Kali Linux</b>Agent <code>kali</code> · kernel USB logs · Hydra attacker (lab only)</div>
+</div>
+
+<h2 id="tasks">The five tasks <small>click a tab · press ▶ to animate the flow · click a screenshot to zoom</small></h2>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="card" id="panel"></div>
+
+<h2 id="rules">Rule explorer <small>every Wazuh rule seen in the lab, searchable</small></h2>
+<div class="card" style="overflow-x:auto"><input class="q" id="rq" placeholder="Search by ID, keyword or task, e.g. 5712, powershell, usb"><table><thead><tr><th>Rule</th><th>Level</th><th>Description</th><th>Task</th></tr></thead><tbody id="rb"></tbody></table></div>
+
+<h2 id="build">Rebuild it yourself <small>tick as you go</small></h2>
+<div class="card"><div class="bar"><i id="pg"></i></div><div class="mut" id="pt"></div><div id="cl"></div>
+<p class="mut">Tip: 16 GB host RAM is recommended for the three VMs. Do the tasks in order, later tasks reuse earlier configuration, and always take a backup of <code>ossec.conf</code> before editing.</p></div>
+
+<h2 id="results">Results at a glance</h2>
+<div class="card" style="overflow-x:auto"><table>
+<tr><th>#</th><th>Task</th><th>Detected / automated</th><th>Rules</th></tr>
+<tr><td>1</td><td>AbuseIPDB</td><td>Failed-SSH source IPs auto-checked; score added as a new alert</td><td><span class="chip">5710</span> → <span class="chip">100200</span></td></tr>
+<tr><td>2</td><td>Sysmon</td><td>Process, registry and DNS telemetry ingested; 45 alerts in the test window</td><td><span class="chip">92031</span> <span class="chip">92205</span> <span class="chip">92066</span> <span class="chip">92021</span></td></tr>
+<tr><td>3</td><td>PowerShell</td><td>Script Block Logging (Event 4104) collected and alerted</td><td><span class="chip">91816</span></td></tr>
+<tr><td>4</td><td>Brute-force + AR</td><td>SSH and RDP attacks detected; attacker IP blocked then auto-released after 180 s</td><td><span class="chip">5712</span> <span class="chip">651</span> <span class="chip">652</span> <span class="chip">60204</span> <span class="chip">655</span></td></tr>
+<tr><td>5</td><td>USB detection</td><td>USB insertion seen on Windows and Linux</td><td><span class="chip">60227</span> <span class="chip">81101</span> <span class="chip">81102</span></td></tr>
+</table></div>
+
+<div class="two">
+ <div><h2>Skills demonstrated</h2><div class="skills"><span>Wazuh SIEM</span><span>ossec.conf</span><span>Custom integrations</span><span>Custom rules</span><span>Active Response</span><span>Sysmon</span><span>PowerShell logging</span><span>Windows audit policy</span><span>Threat intelligence</span><span>Hydra (lab)</span><span>Log analysis</span><span>Technical documentation</span></div></div>
+ <div><h2 id="mitre">MITRE ATT&amp;CK</h2><div class="card"><table>
+ <tr><td>T1110.001</td><td>Brute Force: Password Guessing (SSH)</td></tr>
+ <tr><td>T1110 · T1021.001</td><td>Brute Force · Remote Services: RDP</td></tr>
+ <tr><td>T1059.001</td><td>PowerShell</td></tr>
+ <tr><td>T1200 · T1052.001</td><td>Hardware Additions · Exfiltration over USB</td></tr></table></div></div>
+</div>
+
+<h2 id="docs">Step-by-step guides</h2>
+<div class="card"><div class="row" id="docs-links"></div><div class="row"><a href="configs/">configs/</a><a href="Wazuh-SIEM-Lab_COMPLETE-REPORT.md">Combined report (MD)</a><a href="LINKEDIN_POST.md">LinkedIn text</a></div></div>
+
+<div class="warn">⚠️ Educational lab. Only test on systems you own or have written permission to test. IPs shown are private lab addresses; API keys and personal data were removed from all screenshots.</div>
+</main>
+<footer>Built by <b>Muhammad Shahzaib</b> · BS Cyber Security · aspiring SOC Analyst · <a href="https://www.linkedin.com/in/muhammad-shahzaib-jatt">LinkedIn</a><br>PSEB Digital Security &amp; Cybersecurity programme, Lahore</footer>
+
+<div id="lb" role="dialog" aria-modal="true"><button class="x">✕ Close</button><button class="p">◀</button><img alt=""><p></p><button class="n">▶</button></div>
+
+<script>
+const T=[
+{n:1,t:"AbuseIPDB integration",lv:3,f:"tasks/task-1-abuseipdb-integration.md",rules:["5710","100200"],
+ goal:"Every alert with a source IP is automatically checked against AbuseIPDB and the reputation score is written back as a new alert, the same enrichment a SOC analyst would otherwise do by hand.",
+ flow:[["Failed SSH login","rule 5710"],["integratord","runs custom-abuseipdb"],["AbuseIPDB API","/api/v2/check"],["New alert","rule 100200 + score"]],
+ cmds:[["Permissions (integratord runs as group wazuh)",String.raw`sudo chmod 750 /var/ossec/integrations/custom-abuseipdb
+sudo chown root:wazuh /var/ossec/integrations/custom-abuseipdb`],["Validate and restart",String.raw`sudo /var/ossec/bin/wazuh-analysisd -t
+sudo systemctl restart wazuh-manager`],["Trigger a test event (use a real public IP)",String.raw`logger -t sshd "Failed password for invalid user testuser from <PUBLIC_TEST_IP> port 55443 ssh2"`]],
+ img:[["task1_01_test-trigger-and-enrichment","Terminal: test trigger, 5710 alert and the enrichment block"],["task1_02_dashboard-rule-100200","Dashboard: rule 100200 AbuseIPDB result"]],
+ tk:["Enrichment turns raw alerts into decisions.","A custom integration is a script + an <integration> block + a rule to display the output.","Filter which rules trigger lookups, and never publish API keys."]},
+{n:2,t:"Sysmon monitoring",lv:2,f:"tasks/task-2-sysmon-monitoring.md",rules:["92031","92205","92066","92021"],
+ goal:"Install Sysmon with the SwiftOnSecurity config and forward its channel to Wazuh so process creation, registry and DNS activity become searchable alerts.",
+ flow:[["Process starts","Sysmon logs Event 1"],["Operational channel","Microsoft-Windows-Sysmon"],["Wazuh agent","eventchannel localfile"],["Rules 92xxx","dashboard alerts"]],
+ cmds:[["Install Sysmon (Admin PowerShell)",String.raw`cd C:\Sysmon
+.\sysmon64.exe -accepteula -i sysmonconfig-export.xml`],["Tell the agent to read the channel (ossec.conf)",String.raw`<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>`],["Restart and generate an event",String.raw`Restart-Service -Name WazuhSvc
+Start-Process notepad`]],
+ img:[["task2_01_sysmon-install","Sysmon service installed"],["task2_02_event-viewer-sysmon","Local Event Viewer: Sysmon/Operational"],["task2_03_agent-log-sysmon-channel","Agent log confirms the channel is analysed"],["task2_04_dashboard-sysmon-alerts","Dashboard: 45 Sysmon-derived alerts"]],
+ tk:["Sysmon + a good config gives deep endpoint visibility for free.","Verify the whole chain: local log, agent log, manager alert.","Many 92xxx alerts also fire on normal admin work, so tuning matters."]},
+{n:3,t:"PowerShell monitoring",lv:1,f:"tasks/task-3-powershell-monitoring.md",rules:["91816"],
+ goal:"Enable Script Block Logging so Event ID 4104 records the code PowerShell really ran, then ship that channel to Wazuh.",
+ flow:[["GPO enabled","Script Block Logging"],["Event 4104","Creating Scriptblock text"],["Wazuh agent","eventchannel"],["Rule 91816","dashboard alert"]],
+ cmds:[["Apply the policy now",String.raw`gpupdate /force`],["Run a test command in a real PowerShell window",String.raw`Write-Host "Test script block logging"`],["Forward the channel (agent ossec.conf)",String.raw`<localfile>
+  <location>Microsoft-Windows-PowerShell/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>`]],
+ img:[["task3_01_gpo-script-block-logging","Group Policy set to Enabled"],["task3_02_gpupdate","gpupdate /force succeeds"],["task3_03_test-command","Test command and output"],["task3_04_event-viewer-4104","Event Viewer: Event ID 4104"],["task3_05_agent-config-powershell","Agent config: Sysmon + PowerShell blocks"],["task3_06_dashboard-powershell-alerts","Dashboard: rule 91816"]],
+ tk:["Script Block Logging shows what PowerShell actually executed.","Enabling a log is half the job: the agent must also collect it.","Learn what normal noise (like the prompt function) looks like first."]},
+{n:4,t:"Brute-force + Active Response",lv:3,f:"tasks/task-4-bruteforce-active-response.md",rules:["5712","651","652","60204","655"],
+ goal:"Detect SSH and RDP password guessing from a Kali VM and let Wazuh block the attacker IP automatically, then release it after 180 seconds.",
+ flow:[["Hydra attack","many failed logins"],["Detection","rule 5712 / 60204"],["Active Response","firewall-drop / win_route-null"],["Auto-release","after 180 s (652)"]],
+ cmds:[["SSH active response (manager ossec.conf)",String.raw`<active-response>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>5712,5763</rules_id>
+  <timeout>180</timeout>
+</active-response>`],["RDP active response",String.raw`<active-response>
+  <command>win_route-null</command>
+  <location>local</location>
+  <rules_id>60204</rules_id>
+  <timeout>180</timeout>
+</active-response>`],["Attack from Kali (own lab machines only!)",String.raw`hydra -l fakeuser -P small.txt -t 4 ssh://<WAZUH_SERVER_IP>
+hydra -l fakeuser -P small.txt rdp://<WINDOWS_AGENT_IP>`]],
+ img:[["task4_01_active-response-config","Active-response block, 180 s timeout"],["task4_02_hydra-ssh","Hydra against SSH: 0 valid passwords"],["task4_03_ssh-alert-and-active-response-log","Rule 5712 and the block entry"],["task4_04_dashboard-rule-5712","Dashboard: level 10 alert"],["task4_05_dashboard-active-response-ssh","Block (651) and unblock (652)"],["task4_06_rdp-enabled","Remote Desktop enabled"],["task4_07_hydra-rdp","Hydra against RDP"],["task4_08_dashboard-rule-60204","Dashboard: Multiple Logon Failures"],["task4_09_dashboard-route-null-block","Rule 655: route-null block"]],
+ tk:["Detect → respond can be automated, always with a timeout and an allow-list.","The same idea works on Linux (firewall-drop) and Windows (win_route-null).","Document the evidence chain: command → alert → response log → dashboard."]},
+{n:5,t:"USB device detection",lv:2,f:"tasks/task-5-usb-detection.md",rules:["60227","81101","81102"],
+ goal:"Alert when a USB device is plugged into a Windows and a Linux endpoint, with one manager watching both operating systems.",
+ flow:[["Windows","PnP auditing → Event 6416"],["Rule 60227","level 8 alert"],["Linux","kernel/journal USB log"],["Rules 81101 / 81102","attached / disconnected"]],
+ cmds:[["Enable Plug and Play auditing (elevated CMD)",String.raw`auditpol /set /subcategory:"Plug and Play Events" /success:enable`],["Register the Linux agent",String.raw`sudo systemctl daemon-reload
+sudo systemctl enable --now wazuh-agent`],["Confirm at kernel level",String.raw`sudo journalctl -k | grep -i usb`]],
+ img:[["task5_01_enable-pnp-auditing","auditpol enables PnP auditing"],["task5_02_event-viewer-6416","Event Viewer: Event ID 6416"],["task5_03_dashboard-rule-60227","Dashboard: rule 60227"],["task5_04_linux-agent-registered","Kali agent registered"],["task5_05_linux-kernel-log","Kernel log: USB event"],["task5_06_dashboard-usb-rules-81101-81102","Dashboard: Linux USB alerts"]],
+ tk:["Windows needs auditing enabled first; Linux gets USB events from the kernel log.","One manager can watch mixed-OS endpoints.","USB alerts matter most when you know who and which host."]}
+];
+const X={
+1:{time:"30-45 min",run:"Wazuh manager (Ubuntu)",pre:"sudo access, free AbuseIPDB key, Python 3",why:"Analysts see thousands of IPs; the SIEM does the lookup and shows the abuse score next to the alert.",tr:[["No 'Enabling integration' line","typo in ossec.conf (run wazuh-analysisd -t) or manager not restarted"],["No rule 100200","script not executable (chmod 750), wrong owner, or custom rule missing; check integrations.log"],["Private IP never scored","expected: private, loopback and reserved IPs are skipped on purpose"],["HTTP 429","daily free quota used up; narrow rule_id or wait"]]},
+2:{time:"30 min",run:"Windows endpoint (agent)",pre:"Active agent, Admin PowerShell, Sysmon + SwiftOnSecurity config",why:"Default Windows logs say little about what processes did; Sysmon records process, network, registry and DNS activity.",tr:[["No events in Event Viewer","Sysmon not running: Get-Service sysmon64, reinstall with -i"],["No Sysmon alerts","channel name must be exactly Microsoft-Windows-Sysmon/Operational"],["XML error in ossec.log","unclosed tag in the localfile block"],["Edit has no effect","editor not run as Administrator or agent not restarted"]]},
+3:{time:"20 min",run:"Windows endpoint (agent)",pre:"Windows Pro/Enterprise (gpedit), Admin access, Active agent",why:"PowerShell is heavily abused; Script Block Logging records the real code, even if obfuscated.",tr:[["No 4104 events locally","re-run gpupdate /force and open a fresh PowerShell window"],["Events local, not in Wazuh","missing localfile block or agent not restarted"],["gpedit.msc missing (Home)","set HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging EnableScriptBlockLogging = 1"]]},
+4:{time:"60-90 min",run:"Manager + Windows agent + Kali",pre:"Hydra on Kali, RDP enabled, all machines are yours",why:"Brute-force is one of the most common attacks; automatic containment shortens the time an attacker can keep guessing.",tr:[["Detected but not blocked","active-response block misplaced or agent offline; check active-responses.log"],["Blocked forever","timeout missing: always set one; inspect iptables -L -n or route print"],["Hydra RDP connection failed","use -t 1, confirm RDP on and port 3389 open"],["You blocked yourself","never test from your admin machine; use the Kali VM"]]},
+5:{time:"30-45 min",run:"Windows + Kali agents",pre:"Elevated CMD, a throw-away USB drive, Linux agent reaching the manager",why:"Removable media is a classic path for data theft and malware; knowing when and where a device appeared is a basic insider-threat control.",tr:[["No 6416 on Windows","re-run auditpol; verify with auditpol /get /subcategory:\"Plug and Play Events\""],["Linux agent 'never connected'","wrong manager IP, ports 1514/1515 blocked, or service not started"],["Linux USB alerts hard to find","filter by agent and search usb"]]}};
+const R=[["5710",5,"sshd: attempt to login using a non-existent user","1"],["100200",3,"AbuseIPDB: IP checked, score N (custom)","1"],["92031",3,"Discovery activity executed","2"],["92205",9,"PowerShell process created an executable file in Windows root folder","2"],["92066",4,"Binary in a suspicious location launched by powershell.exe","2"],["92021",3,"PowerShell was used to delete files or directories","2"],["91816",4,"PowerShell script querying system environment variables","3"],["5712",10,"sshd: brute force trying to get access (non-existent user)","4"],["651",3,"Host blocked by firewall-drop Active Response","4"],["652",3,"Host unblocked by firewall-drop Active Response","4"],["60122",5,"Logon failure: unknown user or bad password","4"],["60204",10,"Multiple Windows logon failures","4"],["655",3,"Host blocked by route-null Active Response","4"],["60227",8,"A new external device was recognized by the system","5"],["81101",3,"Attached USB storage (Linux)","5"],["81102",3,"USB device disconnected (Linux)","5"],["19010",3,"SCA: Audit PNP Activity changed from failed to passed","5"]];
+const C=["Build a Wazuh server VM, a Windows 11 VM and a Kali VM","Install Wazuh agents on Windows and Kali; confirm both show Active","Task 1: script + integration block + rule 100200, then test with logger","Task 2: install Sysmon and add the Sysmon localfile","Task 3: enable Script Block Logging and add the PowerShell localfile","Task 4: add both active-response blocks, run Hydra from Kali, watch block and unblock","Task 5: enable PnP auditing, plug in USB on both machines","Check every screenshot for IPs, keys and usernames before publishing"];
+const $=(s,r=document)=>r.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
+let cur=0,timer,shots=[],si=0;
+function render(i){
+  cur=i;clearInterval(timer);const k=T[i],p=$('#panel');p.replaceChildren();
+  document.querySelectorAll('.tab').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
+  const h=el('h3',null,`Task ${k.n} · ${k.t}`);h.style.margin='0';p.append(h);
+  const r=el('div','row');r.append(Object.assign(el('span','lvl','★'.repeat(k.lv)+'☆'.repeat(3-k.lv))));k.rules.forEach(x=>r.append(el('span','chip','rule '+x)));
+  const a=el('a',null,'Open full guide →');a.href=k.f;a.style.marginLeft='auto';r.append(a);p.append(r,el('p',null,k.goal));const x=X[k.n];p.append(el('p','mut','⏱ '+x.time+'  ·  🖥 '+x.run+'  ·  📋 '+x.pre),el('p',null,'Why it matters: '+x.why));
+  const fl=el('div','flow');k.flow.forEach((s,j)=>{if(j)fl.append(el('span','arrow','➜'));const d=el('div','step',s[0]);d.append(el('i',null,s[1]));fl.append(d)});
+  const pl=el('button','tbtn','▶ Play flow');pl.onclick=()=>{clearInterval(timer);const st=[...fl.querySelectorAll('.step')];let n=0;st.forEach(x=>x.classList.remove('on'));timer=setInterval(()=>{st.forEach((x,j)=>x.classList.toggle('on',j<=n));if(++n>st.length)clearInterval(timer)},800)};
+  p.append(pl,fl);
+  k.cmds.forEach(c=>{p.append(el('div',null,c[0]));const pre=el('pre');pre.append(el('code',null,c[1]));const b=el('button',null,'Copy');
+    b.onclick=async()=>{try{await navigator.clipboard.writeText(c[1])}catch(e){const t=el('textarea');t.value=c[1];document.body.append(t);t.select();document.execCommand('copy');t.remove()}b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1400)};pre.append(b);p.append(pre)});
+  p.append(el('h4',null,'Evidence'));const g=el('div','gal');shots=k.img;
+  k.img.forEach((m,j)=>{const f=el('figure'),im=el('img');im.src='images/'+m[0]+'.png';im.alt=m[1];im.loading='lazy';f.append(im,el('figcaption',null,m[1]));f.onclick=()=>lb(j);g.append(f)});
+  p.append(g);const d=el('details');d.append(el('summary',null,'Troubleshooting ('+x.tr.length+')'));x.tr.forEach(t=>{const q=el('p','mut');q.append(Object.assign(el('b'),{textContent:t[0]+': '}),document.createTextNode(t[1]));d.append(q)});p.append(d,el('h4',null,'Key takeaways'));const u=el('ul','tk');k.tk.forEach(x=>u.append(el('li',null,x)));p.append(u);
+  history.replaceState(null,'','#task-'+k.n);
+}
+const tabs=$('#tabs');T.forEach((k,i)=>{const b=el('button','tab',`${k.n}. ${k.t}`);b.setAttribute('role','tab');b.onclick=()=>render(i);tabs.append(b)});
+const dl=$('#docs-links');T.forEach(k=>{const a=el('a',null,`Task ${k.n}`);a.href=k.f;dl.append(a)});
+const L=$('#lb');function lb(j){si=(j+shots.length)%shots.length;$('img',L).src='images/'+shots[si][0]+'.png';$('p',L).textContent=shots[si][1];L.classList.add('on')}
+$('.x',L).onclick=()=>L.classList.remove('on');$('.p',L).onclick=()=>lb(si-1);$('.n',L).onclick=()=>lb(si+1);L.onclick=e=>{if(e.target===L)L.classList.remove('on')};
+addEventListener('keydown',e=>{if(!L.classList.contains('on'))return;if(e.key==='Escape')L.classList.remove('on');if(e.key==='ArrowLeft')lb(si-1);if(e.key==='ArrowRight')lb(si+1)});
+const m=location.hash.match(/task-(\d)/);render(m&&T[m[1]-1]?m[1]-1:0);
+const rb=$('#rb'),rq=$('#rq');function fr(){const v=rq.value.toLowerCase();rb.replaceChildren();R.filter(r=>(r.join(' ')+' task '+r[3]).toLowerCase().includes(v)).forEach(r=>{const tr=el('tr');tr.append(el('td','chip',r[0]),el('td',null,r[1]),el('td',null,r[2]));const td=el('td');const a=el('a',null,'Task '+r[3]);a.href='#task-'+r[3];a.onclick=()=>{render(r[3]-1);$('#tasks').scrollIntoView()};td.append(a);tr.append(td);rb.append(tr)})}rq.oninput=fr;fr();
+const cl=$('#cl');function up(){const n=cl.querySelectorAll('input:checked').length;$('#pg').style.width=n/C.length*100+'%';$('#pt').textContent=n+' of '+C.length+' steps done'}C.forEach(c=>{const l=el('label','ck');const i=el('input');i.type='checkbox';i.onchange=up;l.append(i,' '+c);cl.append(l)});up();
+const root=document.documentElement,tg=$('#theme');
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)root.dataset.theme='light'}catch(e){}
+tg.onclick=()=>{const v=root.dataset.theme==='light'?'dark':'light';root.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const t=+e.target.dataset.n;let n=0;const iv=setInterval(()=>{e.target.textContent=++n;if(n>=t)clearInterval(iv)},60)}));
+document.querySelectorAll('[data-n]').forEach(x=>io.observe(x));
+</script>
+</body>
+</html>

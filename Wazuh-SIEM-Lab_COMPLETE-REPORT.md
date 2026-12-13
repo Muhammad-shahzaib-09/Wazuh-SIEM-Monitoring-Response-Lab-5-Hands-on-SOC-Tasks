@@ -122,7 +122,7 @@ Add this **inside** `<ossec_config>` (before the closing tag):
 ```xml
 <integration>
   <name>custom-abuseipdb</name>
-  <api_key><YOUR_ABUSEIPDB_API_KEY></api_key>
+  <api_key>YOUR_ABUSEIPDB_API_KEY</api_key>
   <rule_id>5710</rule_id>
   <alert_format>json</alert_format>
 </integration>

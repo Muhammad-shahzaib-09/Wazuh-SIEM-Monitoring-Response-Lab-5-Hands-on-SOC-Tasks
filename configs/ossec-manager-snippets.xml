@@ -3,7 +3,7 @@
 <!-- Task 1: AbuseIPDB enrichment -->
 <integration>
   <name>custom-abuseipdb</name>
-  <api_key><YOUR_ABUSEIPDB_API_KEY></api_key>   <!-- NEVER commit the real key -->
+  <api_key>YOUR_ABUSEIPDB_API_KEY</api_key>   <!-- NEVER commit the real key -->
   <rule_id>5710</rule_id>
   <alert_format>json</alert_format>
 </integration>

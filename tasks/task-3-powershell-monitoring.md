@@ -119,4 +119,4 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 > **Lab safety note:** everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.
 
 ---
-⬅️ [Previous: Task 3](task-2-sysmon-monitoring.md) · [🏠 Back to README](../README.md) · [Next: Task 4](task-4-bruteforce-active-response.md) ➡️
+⬅️ [Previous: Task 2](task-2-sysmon-monitoring.md) · [🏠 Back to README](../README.md) · [Next: Task 4](task-4-bruteforce-active-response.md) ➡️
