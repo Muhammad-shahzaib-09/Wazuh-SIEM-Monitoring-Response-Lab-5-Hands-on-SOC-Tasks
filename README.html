@@ -1,0 +1,222 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🛡️ Wazuh SIEM Monitoring & Response Lab · Wazuh SIEM Lab</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>:root{--bg:#0b1220;--card:#111a2e;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}.bar{position:sticky;top:0;display:flex;gap:16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar b{margin-right:auto}.bar a{text-decoration:none}.bar button{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer}
+article{max-width:880px;margin:auto;padding:20px 20px 70px}h1{font-size:32px;line-height:1.2}h2{margin-top:38px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;display:block;margin:14px 0 4px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
+blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="index.html">← Home</a><a href="index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+<article><h1 id="wazuh-siem-monitoring-response-lab">🛡️ Wazuh SIEM Monitoring &amp; Response Lab</h1>
+<p><img alt="Wazuh" src="https://img.shields.io/badge/SIEM-Wazuh%204.14-blue" /> <img alt="Sysmon" src="https://img.shields.io/badge/Telemetry-Sysmon-orange" /> <img alt="Windows" src="https://img.shields.io/badge/Endpoint-Windows%2011-0078D6" /> <img alt="Kali" src="https://img.shields.io/badge/Attacker-Kali%20Linux-557C94" /> <img alt="Level" src="https://img.shields.io/badge/Level-Beginner%E2%86%92Intermediate-green" /></p>
+<p>A hands-on, <strong>reproducible</strong> SOC lab built with <strong>Wazuh</strong>. Five tasks take you from log collection to <strong>automated incident response</strong>. Every task has the commands, an explanation of <em>why</em>, annotated screenshots, expected results and troubleshooting - so a beginner can repeat it from scratch.</p>
+<p>Completed as part of the <strong>PSEB Digital Security &amp; Cybersecurity</strong> programme (Lahore).</p>
+<p>🌐 <strong>Live interactive page:</strong> <code>https://YOUR-USERNAME.github.io/wazuh-siem-lab/</code> <em>(replace with your own GitHub username after enabling Pages)</em></p>
+<h2 id="tasks">📚 Tasks</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Level</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Connect <strong>AbuseIPDB</strong> to Wazuh (threat-intel enrichment)</td>
+<td>⭐⭐⭐</td>
+<td><a href="tasks/task-1-abuseipdb-integration.html">tasks/task-1-abuseipdb-integration.md</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Monitor <strong>Windows Sysmon</strong> events</td>
+<td>⭐⭐</td>
+<td><a href="tasks/task-2-sysmon-monitoring.html">tasks/task-2-sysmon-monitoring.md</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Monitor <strong>PowerShell</strong> activity (Event 4104)</td>
+<td>⭐</td>
+<td><a href="tasks/task-3-powershell-monitoring.html">tasks/task-3-powershell-monitoring.md</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>SSH &amp; RDP brute-force</strong> detection + Active Response</td>
+<td>⭐⭐⭐</td>
+<td><a href="tasks/task-4-bruteforce-active-response.html">tasks/task-4-bruteforce-active-response.md</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>USB device</strong> detection (Windows + Linux)</td>
+<td>⭐⭐</td>
+<td><a href="tasks/task-5-usb-detection.html">tasks/task-5-usb-detection.md</a></td>
+</tr>
+</tbody>
+</table>
+<p>📄 <strong>Everything in one file:</strong> <a href="Wazuh-SIEM-Lab_COMPLETE-REPORT.html">Wazuh-SIEM-Lab_COMPLETE-REPORT.md</a> (also as <a href="Wazuh-SIEM-Lab_COMPLETE-REPORT.pdf">PDF</a>)</p>
+<h2 id="lab-environment">Lab environment</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Wazuh Manager / Indexer / Dashboard</strong></td>
+<td>Single-node Ubuntu server (<code>wazuh-server</code>) - lab IP <code>10.81.21.164</code></td>
+</tr>
+<tr>
+<td><strong>Windows endpoint</strong></td>
+<td>Windows 11 Pro, Wazuh agent <strong>v4.14.10</strong>, agent name <code>Hadi</code> (ID 003), lab IP <code>10.81.21.231</code></td>
+</tr>
+<tr>
+<td><strong>Linux endpoint / attacker</strong></td>
+<td>Kali Linux, agent <code>kali</code> (ID 004), Hydra 9.x</td>
+</tr>
+<tr>
+<td><strong>Telemetry tools</strong></td>
+<td>Sysmon v15.3 + SwiftOnSecurity config, PowerShell Script Block Logging, Windows PnP auditing</td>
+</tr>
+<tr>
+<td><strong>Threat intelligence</strong></td>
+<td>AbuseIPDB API v2</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The IPs above are <strong>private lab addresses</strong> (RFC 1918) and are not reachable from the internet. Public IPs, API keys and personal identifiers have been removed or blacked out from all screenshots.</p>
+</blockquote>
+<pre><code>                    ┌──────────────────────────────┐
+                    │  Wazuh Server (Ubuntu)       │
+                    │  manager + indexer + dashboard│
+                    └───────▲───────────▲──────────┘
+                            │ 1514/tcp  │ 1514/tcp
+              events        │           │        events
+   ┌────────────────────────┴──┐     ┌──┴─────────────────────────┐
+   │ Windows 11 endpoint       │     │ Kali Linux endpoint        │
+   │ Sysmon · PowerShell logs  │     │ journald / kernel USB logs │
+   │ RDP · USB (PnP) auditing  │     │ (also used for Hydra tests)│
+   └───────────────────────────┘     └────────────────────────────┘
+</code></pre>
+<h2 id="how-to-follow-along">🚀 How to follow along</h2>
+<ol>
+<li>Build the lab above (a Wazuh server VM + one Windows VM + one Kali VM is enough; 16 GB RAM host recommended).</li>
+<li>Do the tasks <strong>in order</strong> - later tasks reuse earlier configuration.</li>
+<li>Use the files in <a href="configs"><code>configs/</code></a> as reference snippets and replace every <code>&lt;PLACEHOLDER&gt;</code> with your own values.</li>
+<li>Screenshots are annotated: orange boxes with numbers ①②③ point to the exact evidence; the caption explains each number.</li>
+</ol>
+<h2 id="repository-structure">📁 Repository structure</h2>
+<pre><code>├── index.html                                   ← interactive GitHub Pages site
+├── README.md
+├── Wazuh-SIEM-Lab_COMPLETE-REPORT.md / .pdf   ← all tasks combined
+├── tasks/                                       ← one guide per task
+├── configs/                                     ← reference configs &amp; script (placeholders only)
+├── images/                                      ← annotated, sanitised screenshots
+└── LINKEDIN_POST.md                             ← ready-to-use post text
+</code></pre>
+<h2 id="results-at-a-glance">Results at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>What was detected / automated</th>
+<th>Key Wazuh rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>AbuseIPDB integration</td>
+<td>Source IPs of failed SSH logins are auto-checked; result added as a new alert</td>
+<td>5710 → <strong>100200</strong> (custom)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sysmon monitoring</td>
+<td>Sysmon events (process create, registry, DNS) ingested; 45 alerts in the test window</td>
+<td>92031, 92205, 92066, 92021</td>
+</tr>
+<tr>
+<td>3</td>
+<td>PowerShell logging</td>
+<td>Script Block Logging (Event 4104) collected and alerted</td>
+<td>91816</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Brute-force + Active Response</td>
+<td>SSH &amp; RDP brute-force detected; attacker IP <strong>auto-blocked</strong> then auto-released</td>
+<td>5712, 651, 652 · 60204, 655</td>
+</tr>
+<tr>
+<td>5</td>
+<td>USB detection</td>
+<td>USB insertion on Windows and Linux detected</td>
+<td>60227 · 81101, 81102</td>
+</tr>
+</tbody>
+</table>
+<h2 id="skills-demonstrated">Skills demonstrated</h2>
+<ul>
+<li>SIEM deployment &amp; operation (<strong>Wazuh</strong>): agents, <code>ossec.conf</code>, custom integrations, custom rules, active response</li>
+<li>Endpoint telemetry: <strong>Sysmon</strong>, PowerShell Script Block Logging, Windows audit policy</li>
+<li><strong>Threat-intelligence enrichment</strong> (AbuseIPDB API)</li>
+<li>Attack simulation in a safe lab (<strong>Hydra</strong>) and verification of detections</li>
+<li>Linux + Windows administration, log analysis, documentation of evidence</li>
+</ul>
+<h2 id="mitre-attck-mapping-reference">MITRE ATT&amp;CK mapping (reference)</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Technique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 4 (SSH)</td>
+<td>T1110.001 Brute Force: Password Guessing <em>(shown in the rule 5710 alert)</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>T1059.001 Command and Scripting Interpreter: PowerShell</td>
+</tr>
+<tr>
+<td>4 (RDP)</td>
+<td>T1110 Brute Force · T1021.001 Remote Services: RDP</td>
+</tr>
+<tr>
+<td>5</td>
+<td>T1200 Hardware Additions · T1052.001 Exfiltration over USB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="possible-next-steps">Possible next steps</h2>
+<ul>
+<li>Raise severity automatically for AbuseIPDB scores ≥ 50 (optional rule in <code>configs/local_rules.xml</code>)</li>
+<li>Add an <strong>allow-list</strong> to active response so trusted/admin IPs are never blocked</li>
+<li>Send high-severity alerts to email/Slack/TheHive</li>
+<li>Write custom detection rules for specific Sysmon events (e.g. encoded PowerShell)</li>
+</ul>
+<h2 id="security-hygiene-notes">Security &amp; hygiene notes</h2>
+<ul>
+<li>No credentials, API keys or public IPs are published in this repository.</li>
+<li>If a secret ever appears in a screenshot, <strong>rotate it</strong> - blacking it out afterwards is not enough.</li>
+<li>Brute-force tools were used <strong>only</strong> against lab machines owned by the author.</li>
+</ul>
+<h2 id="disclaimer">⚠️ Disclaimer</h2>
+<p>Educational lab. Only test on systems you own or have explicit written permission to test. Configs are reference examples - review before using anywhere real.</p>
+<h2 id="author">👤 Author</h2>
+<p><strong>Muhammad Shahzaib</strong> - BS Cyber Security | aspiring SOC Analyst<br />
+🔗 <a href="https://www.linkedin.com/in/muhammad-shahzaib-jatt">LinkedIn</a></p></article><script>var r=document.documentElement;try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light'}catch(e){}
+document.getElementById('t').onclick=function(){var v=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}}</script></body></html>

@@ -80,7 +80,7 @@ footer{text-align:center;color:var(--mut);padding:30px 0;border-top:1px solid va
     <div class="stat"><b data-n="27">0</b><small>Annotated screenshots</small></div>
     <div class="stat"><b data-n="13">0</b><small>Wazuh rules exercised</small></div>
   </div>
-  <div class="btns"><a class="btn" href="#tasks">Explore the tasks</a><a class="btn o" href="Wazuh-SIEM-Lab_COMPLETE-REPORT.pdf">Full report (PDF)</a><a class="btn o" href="README.md">README</a></div>
+  <div class="btns"><a class="btn" href="#tasks">Explore the tasks</a><a class="btn o" href="Wazuh-SIEM-Lab_COMPLETE-REPORT.pdf">Full report (PDF)</a><a class="btn o" href="README.html">README</a></div>
 </section>
 
 <h2 id="env">Lab environment</h2>
@@ -122,7 +122,7 @@ footer{text-align:center;color:var(--mut);padding:30px 0;border-top:1px solid va
 </div>
 
 <h2 id="docs">Step-by-step guides</h2>
-<div class="card"><div class="row" id="docs-links"></div><div class="row"><a href="configs/">configs/</a><a href="Wazuh-SIEM-Lab_COMPLETE-REPORT.md">Combined report (MD)</a><a href="LINKEDIN_POST.md">LinkedIn text</a></div></div>
+<div class="card"><div class="row" id="docs-links"></div><div class="row"><a href="configs/">configs/</a><a href="Wazuh-SIEM-Lab_COMPLETE-REPORT.html">Combined report (MD)</a><a href="LINKEDIN_POST.html">LinkedIn text</a></div></div>
 
 <div class="warn">⚠️ Educational lab. Only test on systems you own or have written permission to test. IPs shown are private lab addresses; API keys and personal data were removed from all screenshots.</div>
 </main>
@@ -132,7 +132,7 @@ footer{text-align:center;color:var(--mut);padding:30px 0;border-top:1px solid va
 
 <script>
 const T=[
-{n:1,t:"AbuseIPDB integration",lv:3,f:"tasks/task-1-abuseipdb-integration.md",rules:["5710","100200"],
+{n:1,t:"AbuseIPDB integration",lv:3,f:"tasks/task-1-abuseipdb-integration.html",rules:["5710","100200"],
  goal:"Every alert with a source IP is automatically checked against AbuseIPDB and the reputation score is written back as a new alert, the same enrichment a SOC analyst would otherwise do by hand.",
  flow:[["Failed SSH login","rule 5710"],["integratord","runs custom-abuseipdb"],["AbuseIPDB API","/api/v2/check"],["New alert","rule 100200 + score"]],
  cmds:[["Permissions (integratord runs as group wazuh)",String.raw`sudo chmod 750 /var/ossec/integrations/custom-abuseipdb
@@ -140,7 +140,7 @@ sudo chown root:wazuh /var/ossec/integrations/custom-abuseipdb`],["Validate and 
 sudo systemctl restart wazuh-manager`],["Trigger a test event (use a real public IP)",String.raw`logger -t sshd "Failed password for invalid user testuser from <PUBLIC_TEST_IP> port 55443 ssh2"`]],
  img:[["task1_01_test-trigger-and-enrichment","Terminal: test trigger, 5710 alert and the enrichment block"],["task1_02_dashboard-rule-100200","Dashboard: rule 100200 AbuseIPDB result"]],
  tk:["Enrichment turns raw alerts into decisions.","A custom integration is a script + an <integration> block + a rule to display the output.","Filter which rules trigger lookups, and never publish API keys."]},
-{n:2,t:"Sysmon monitoring",lv:2,f:"tasks/task-2-sysmon-monitoring.md",rules:["92031","92205","92066","92021"],
+{n:2,t:"Sysmon monitoring",lv:2,f:"tasks/task-2-sysmon-monitoring.html",rules:["92031","92205","92066","92021"],
  goal:"Install Sysmon with the SwiftOnSecurity config and forward its channel to Wazuh so process creation, registry and DNS activity become searchable alerts.",
  flow:[["Process starts","Sysmon logs Event 1"],["Operational channel","Microsoft-Windows-Sysmon"],["Wazuh agent","eventchannel localfile"],["Rules 92xxx","dashboard alerts"]],
  cmds:[["Install Sysmon (Admin PowerShell)",String.raw`cd C:\Sysmon
@@ -151,7 +151,7 @@ sudo systemctl restart wazuh-manager`],["Trigger a test event (use a real public
 Start-Process notepad`]],
  img:[["task2_01_sysmon-install","Sysmon service installed"],["task2_02_event-viewer-sysmon","Local Event Viewer: Sysmon/Operational"],["task2_03_agent-log-sysmon-channel","Agent log confirms the channel is analysed"],["task2_04_dashboard-sysmon-alerts","Dashboard: 45 Sysmon-derived alerts"]],
  tk:["Sysmon + a good config gives deep endpoint visibility for free.","Verify the whole chain: local log, agent log, manager alert.","Many 92xxx alerts also fire on normal admin work, so tuning matters."]},
-{n:3,t:"PowerShell monitoring",lv:1,f:"tasks/task-3-powershell-monitoring.md",rules:["91816"],
+{n:3,t:"PowerShell monitoring",lv:1,f:"tasks/task-3-powershell-monitoring.html",rules:["91816"],
  goal:"Enable Script Block Logging so Event ID 4104 records the code PowerShell really ran, then ship that channel to Wazuh.",
  flow:[["GPO enabled","Script Block Logging"],["Event 4104","Creating Scriptblock text"],["Wazuh agent","eventchannel"],["Rule 91816","dashboard alert"]],
  cmds:[["Apply the policy now",String.raw`gpupdate /force`],["Run a test command in a real PowerShell window",String.raw`Write-Host "Test script block logging"`],["Forward the channel (agent ossec.conf)",String.raw`<localfile>
@@ -160,7 +160,7 @@ Start-Process notepad`]],
 </localfile>`]],
  img:[["task3_01_gpo-script-block-logging","Group Policy set to Enabled"],["task3_02_gpupdate","gpupdate /force succeeds"],["task3_03_test-command","Test command and output"],["task3_04_event-viewer-4104","Event Viewer: Event ID 4104"],["task3_05_agent-config-powershell","Agent config: Sysmon + PowerShell blocks"],["task3_06_dashboard-powershell-alerts","Dashboard: rule 91816"]],
  tk:["Script Block Logging shows what PowerShell actually executed.","Enabling a log is half the job: the agent must also collect it.","Learn what normal noise (like the prompt function) looks like first."]},
-{n:4,t:"Brute-force + Active Response",lv:3,f:"tasks/task-4-bruteforce-active-response.md",rules:["5712","651","652","60204","655"],
+{n:4,t:"Brute-force + Active Response",lv:3,f:"tasks/task-4-bruteforce-active-response.html",rules:["5712","651","652","60204","655"],
  goal:"Detect SSH and RDP password guessing from a Kali VM and let Wazuh block the attacker IP automatically, then release it after 180 seconds.",
  flow:[["Hydra attack","many failed logins"],["Detection","rule 5712 / 60204"],["Active Response","firewall-drop / win_route-null"],["Auto-release","after 180 s (652)"]],
  cmds:[["SSH active response (manager ossec.conf)",String.raw`<active-response>
@@ -177,7 +177,7 @@ Start-Process notepad`]],
 hydra -l fakeuser -P small.txt rdp://<WINDOWS_AGENT_IP>`]],
  img:[["task4_01_active-response-config","Active-response block, 180 s timeout"],["task4_02_hydra-ssh","Hydra against SSH: 0 valid passwords"],["task4_03_ssh-alert-and-active-response-log","Rule 5712 and the block entry"],["task4_04_dashboard-rule-5712","Dashboard: level 10 alert"],["task4_05_dashboard-active-response-ssh","Block (651) and unblock (652)"],["task4_06_rdp-enabled","Remote Desktop enabled"],["task4_07_hydra-rdp","Hydra against RDP"],["task4_08_dashboard-rule-60204","Dashboard: Multiple Logon Failures"],["task4_09_dashboard-route-null-block","Rule 655: route-null block"]],
  tk:["Detect → respond can be automated, always with a timeout and an allow-list.","The same idea works on Linux (firewall-drop) and Windows (win_route-null).","Document the evidence chain: command → alert → response log → dashboard."]},
-{n:5,t:"USB device detection",lv:2,f:"tasks/task-5-usb-detection.md",rules:["60227","81101","81102"],
+{n:5,t:"USB device detection",lv:2,f:"tasks/task-5-usb-detection.html",rules:["60227","81101","81102"],
  goal:"Alert when a USB device is plugged into a Windows and a Linux endpoint, with one manager watching both operating systems.",
  flow:[["Windows","PnP auditing → Event 6416"],["Rule 60227","level 8 alert"],["Linux","kernel/journal USB log"],["Rules 81101 / 81102","attached / disconnected"]],
  cmds:[["Enable Plug and Play auditing (elevated CMD)",String.raw`auditpol /set /subcategory:"Plug and Play Events" /success:enable`],["Register the Linux agent",String.raw`sudo systemctl daemon-reload

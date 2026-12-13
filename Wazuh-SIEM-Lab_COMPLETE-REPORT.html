@@ -1,0 +1,916 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wazuh SIEM Monitoring & Response Lab · Wazuh SIEM Lab</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>:root{--bg:#0b1220;--card:#111a2e;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}.bar{position:sticky;top:0;display:flex;gap:16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar b{margin-right:auto}.bar a{text-decoration:none}.bar button{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer}
+article{max-width:880px;margin:auto;padding:20px 20px 70px}h1{font-size:32px;line-height:1.2}h2{margin-top:38px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;display:block;margin:14px 0 4px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
+blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="index.html">← Home</a><a href="index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+<article><div class="title">
+
+# Wazuh SIEM Monitoring & Response Lab
+### Complete Practical Report - 5 Tasks
+
+**Author:** Muhammad Shahzaib  
+**Programme:** PSEB Digital Security & Cybersecurity (Lahore)  
+**Date:** 12 December 2026  
+**Tools:** Wazuh · Sysmon · AbuseIPDB · Hydra · Kali Linux · Windows 11 · Ubuntu
+
+</div>
+
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#lab-environment">Lab environment</a></li>
+<li><a href="#task-1">Task 1 - AbuseIPDB integration</a></li>
+<li><a href="#task-2">Task 2 - Sysmon monitoring</a></li>
+<li><a href="#task-3">Task 3 - PowerShell monitoring</a></li>
+<li><a href="#task-4">Task 4 - SSH &amp; RDP brute-force + Active Response</a></li>
+<li><a href="#task-5">Task 5 - USB detection (Windows + Linux)</a></li>
+<li><a href="#results-at-a-glance">Results, skills &amp; next steps</a></li>
+</ol>
+<blockquote>
+<p><strong>How to read the screenshots:</strong> orange boxes with numbers ①②③ highlight the exact evidence; the caption under each figure explains every number. Public IPs, API keys and personal identifiers were removed or blacked out.</p>
+<p><strong>Lab safety note:</strong> everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.</p>
+</blockquote>
+<h2 id="lab-environment">Lab environment</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Wazuh Manager / Indexer / Dashboard</strong></td>
+<td>Single-node Ubuntu server (<code>wazuh-server</code>) - lab IP <code>10.81.21.164</code></td>
+</tr>
+<tr>
+<td><strong>Windows endpoint</strong></td>
+<td>Windows 11 Pro, Wazuh agent <strong>v4.14.10</strong>, agent name <code>Hadi</code> (ID 003), lab IP <code>10.81.21.231</code></td>
+</tr>
+<tr>
+<td><strong>Linux endpoint / attacker</strong></td>
+<td>Kali Linux, agent <code>kali</code> (ID 004), Hydra 9.x</td>
+</tr>
+<tr>
+<td><strong>Telemetry tools</strong></td>
+<td>Sysmon v15.3 + SwiftOnSecurity config, PowerShell Script Block Logging, Windows PnP auditing</td>
+</tr>
+<tr>
+<td><strong>Threat intelligence</strong></td>
+<td>AbuseIPDB API v2</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The IPs above are <strong>private lab addresses</strong> (RFC 1918) and are not reachable from the internet. Public IPs, API keys and personal identifiers have been removed or blacked out from all screenshots.</p>
+</blockquote>
+<pre><code>                    ┌──────────────────────────────┐
+                    │  Wazuh Server (Ubuntu)       │
+                    │  manager + indexer + dashboard│
+                    └───────▲───────────▲──────────┘
+                            │ 1514/tcp  │ 1514/tcp
+              events        │           │        events
+   ┌────────────────────────┴──┐     ┌──┴─────────────────────────┐
+   │ Windows 11 endpoint       │     │ Kali Linux endpoint        │
+   │ Sysmon · PowerShell logs  │     │ journald / kernel USB logs │
+   │ RDP · USB (PnP) auditing  │     │ (also used for Hydra tests)│
+   └───────────────────────────┘     └────────────────────────────┘
+</code></pre>
+<p><a id="task-1"></a></p>
+<h1 id="task-1-connect-abuseipdb-to-wazuh-ip-reputation-enrichment">Task 1 - Connect AbuseIPDB to Wazuh (IP reputation enrichment)</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Intermediate (needs a small script + <code>ossec.conf</code> edit)</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>30-45 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Wazuh <strong>Manager</strong> (Ubuntu)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Wazuh custom integrations, <code>integratord</code>, custom rules, threat-intel enrichment</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal">1. Goal</h2>
+<p>Whenever Wazuh raises an alert that contains a <strong>source IP</strong>, automatically ask <a href="https://www.abuseipdb.com/">AbuseIPDB</a> <em>"is this IP known to be malicious?"</em> and write the answer back into Wazuh as a <strong>new enriched alert</strong>.</p>
+<p><strong>Why it matters:</strong> a SOC analyst sees thousands of IPs. Instead of copy-pasting each one into a website, the SIEM does the lookup and shows the <em>abuse confidence score</em> next to the alert - this is a very common real SOC workflow.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<pre><code> sshd log line ──► Wazuh rule 5710 fires ──► integratord runs custom-abuseipdb
+ (failed login)    (non-existent user)        │
+                                              ▼
+                                  AbuseIPDB API  /api/v2/check
+                                              │
+                                              ▼
+              new alert: rule 100200  &quot;AbuseIPDB: &lt;IP&gt; checked, score N&quot;
+</code></pre>
+<h2 id="3-prerequisites">3. Prerequisites</h2>
+<ul>
+<li>A working Wazuh manager (single node is fine) and shell access with <code>sudo</code></li>
+<li>A free AbuseIPDB account (free plan has a daily request limit - check their pricing page)</li>
+<li>Python 3 on the Wazuh server (<code>python3 --version</code>)</li>
+<li>Basic comfort with <code>nano</code> and reading JSON</li>
+</ul>
+<h2 id="4-step-by-step">4. Step-by-step</h2>
+<h3 id="step-1-get-an-api-key">Step 1 - Get an API key</h3>
+<ol>
+<li>Sign up at <strong>abuseipdb.com</strong> and log in.</li>
+<li>Go to <strong>Account → API → Create Key</strong> and copy it.</li>
+<li>Treat the key like a password. <strong>Never commit it to GitHub.</strong> Use a placeholder (<code>&lt;YOUR_ABUSEIPDB_API_KEY&gt;</code>) in anything you publish.</li>
+</ol>
+<h3 id="step-2-create-the-integration-script">Step 2 - Create the integration script</h3>
+<pre><code class="language-bash">sudo nano /var/ossec/integrations/custom-abuseipdb
+</code></pre>
+<p>The script must:
+- read the alert JSON file that Wazuh passes as argument 1 and the API key as argument 2,
+- extract <code>data.srcip</code>,
+- <strong>skip private / loopback / reserved IPs</strong> (AbuseIPDB cannot score them),
+- call the AbuseIPDB v2 <code>/check</code> endpoint,
+- send the result back to Wazuh as a new event.</p>
+<p>A clean, commented reference implementation is in <a href="configs/custom-abuseipdb"><code>configs/custom-abuseipdb</code></a> (written for this guide - adapt as needed).</p>
+<h3 id="step-3-set-permissions">Step 3 - Set permissions</h3>
+<pre><code class="language-bash">sudo chmod 750 /var/ossec/integrations/custom-abuseipdb
+sudo chown root:wazuh /var/ossec/integrations/custom-abuseipdb
+</code></pre>
+<p><em>Why:</em> <code>integratord</code> runs as the <code>wazuh</code> group; if the file is not executable by that group the integration silently fails.</p>
+<h3 id="step-4-add-the-integration-block-to-ossecconf">Step 4 - Add the integration block to <code>ossec.conf</code></h3>
+<pre><code class="language-bash">sudo nano /var/ossec/etc/ossec.conf
+</code></pre>
+<p>Add this <strong>inside</strong> <code>&lt;ossec_config&gt;</code> (before the closing tag):</p>
+<pre><code class="language-xml">&lt;integration&gt;
+  &lt;name&gt;custom-abuseipdb&lt;/name&gt;
+  &lt;api_key&gt;YOUR_ABUSEIPDB_API_KEY&lt;/api_key&gt;
+  &lt;rule_id&gt;5710&lt;/rule_id&gt;
+  &lt;alert_format&gt;json&lt;/alert_format&gt;
+&lt;/integration&gt;
+</code></pre>
+<ul>
+<li><code>name</code> <strong>must</strong> start with <code>custom-</code> and match the script file name.</li>
+<li><code>rule_id 5710</code> = <em>sshd: attempt to login using a non-existent user</em> - only alerts from this rule are sent to AbuseIPDB (saves your API quota).</li>
+</ul>
+<h3 id="step-5-add-the-custom-rule-that-displays-the-result">Step 5 - Add the custom rule that displays the result</h3>
+<p>The enrichment event needs a rule so it appears as an alert. Add to <code>/var/ossec/etc/rules/local_rules.xml</code> (reference rule in <a href="configs/local_rules.xml"><code>configs/local_rules.xml</code></a>) - in this lab it is <strong>rule 100200</strong>.</p>
+<h3 id="step-6-validate-and-restart">Step 6 - Validate and restart</h3>
+<pre><code class="language-bash">sudo /var/ossec/bin/wazuh-analysisd -t          # config + rules syntax check
+sudo systemctl restart wazuh-manager
+sudo grep -i integrator /var/ossec/logs/ossec.log | tail -5
+</code></pre>
+<p><strong>Expected:</strong> <code>Enabling integration for: 'custom-abuseipdb'</code>.</p>
+<h3 id="step-7-trigger-a-test-event">Step 7 - Trigger a test event</h3>
+<p>Write a fake failed SSH login into the system log, using a <strong>real public IP</strong> (reserved ranges are skipped by the script):</p>
+<pre><code class="language-bash">logger -t sshd &quot;Failed password for invalid user testuser from &lt;PUBLIC_TEST_IP&gt; port 55443 ssh2&quot;
+sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-octets-of-the-IP&gt;&quot;
+</code></pre>
+<h2 id="5-evidence-what-to-look-for">5. Evidence &amp; what to look for</h2>
+<p><img alt="Figure 1.1 - Test trigger and alert enrichment (terminal)" src="images/task1_01_test-trigger-and-enrichment.png" /></p>
+<p><em>Figure 1.1 - Test trigger and alert enrichment (terminal)</em></p>
+<blockquote>
+<p>① The fake failed-login (<code>logger</code>) command - the public IP is hidden in this published version.</p>
+<p>② The <strong>two alerts</strong> in <code>alerts.json</code>: rule <strong>5710</strong> (non-existent user) followed by the <strong>AbuseIPDB enrichment</strong> block with <code>abuse_confidence_score</code> 4, <code>country_code</code> PK, <code>usage_type</code> Fixed Line ISP.</p>
+<p>③ <code>integratord</code> log line confirming <strong><code>Enabling integration for: 'custom-abuseipdb'</code></strong>.</p>
+</blockquote>
+<p><img alt="Figure 1.2 - Wazuh dashboard - enriched alert" src="images/task1_02_dashboard-rule-100200.png" /></p>
+<p><em>Figure 1.2 - Wazuh dashboard - enriched alert</em></p>
+<blockquote>
+<p>① Row with <strong>rule 100200</strong> - <em>AbuseIPDB: &lt;IP&gt; checked, score 4</em> (IP hidden).</p>
+<p>② Search filter used: <code>AbuseIPDB</code>.</p>
+</blockquote>
+<h2 id="6-how-to-read-the-result">6. How to read the result</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>abuse_confidence_score</code></td>
+<td>0-100. How confident AbuseIPDB is that the IP is abusive. <strong>4 = almost certainly clean / low risk.</strong> Analysts usually escalate at higher scores (e.g. ≥ 50-75).</td>
+</tr>
+<tr>
+<td><code>total_reports</code></td>
+<td>Number of abuse reports in the lookback window.</td>
+</tr>
+<tr>
+<td><code>country_code</code>, <code>isp</code>, <code>domain</code>, <code>usage_type</code></td>
+<td>Context about who owns the IP (here: a fixed-line ISP in Pakistan).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause / fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>Enabling integration</code> line</td>
+<td>Typo in <code>ossec.conf</code> (run <code>wazuh-analysisd -t</code>), or manager not restarted.</td>
+</tr>
+<tr>
+<td>Integration enabled but no rule 100200</td>
+<td>Script not executable (<code>chmod 750</code>), wrong owner, or the custom rule is missing. Check <code>/var/ossec/logs/integrations.log</code>.</td>
+</tr>
+<tr>
+<td>Score never appears for private IPs</td>
+<td>Expected - private/loopback/reserved IPs are skipped on purpose.</td>
+</tr>
+<tr>
+<td>HTTP 429 from AbuseIPDB</td>
+<td>Daily free quota exhausted - narrow <code>&lt;rule_id&gt;</code> or wait.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-key-takeaways">8. Key takeaways</h2>
+<ul>
+<li>A SIEM becomes far more useful when alerts are <strong>enriched with threat intelligence</strong>.</li>
+<li>Custom integrations are just <em>script + <code>&lt;integration&gt;</code> block + a rule to show the output</em>.</li>
+<li>Always <strong>filter</strong> which rules trigger lookups (cost and noise control) and <strong>never publish API keys</strong>.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Security reminder:</strong> if an API key ever appears in a screenshot, document or commit, <strong>revoke it and generate a new one</strong>.</p>
+</blockquote>
+<p><a id="task-2"></a></p>
+<h1 id="task-2-monitor-windows-sysmon-events-with-wazuh">Task 2 - Monitor Windows Sysmon Events with Wazuh</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Beginner → Intermediate</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>30 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Windows endpoint (Wazuh <strong>agent</strong>)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Sysmon, Windows Event Channels, forwarding logs with the Wazuh agent</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal_1">1. Goal</h2>
+<p>Install <strong>Sysmon</strong> (System Monitor) on a Windows machine, forward its log to Wazuh, and confirm that process-creation and other low-level events arrive as alerts.</p>
+<p><strong>Why it matters:</strong> the default Windows logs say very little about <em>what processes did</em>. Sysmon records process creation (Event ID 1), network connections (3), registry changes (13), DNS queries (22) and more - the raw material for most endpoint detections.</p>
+<h2 id="2-how-it-works_1">2. How it works</h2>
+<pre><code> Windows process starts ──► Sysmon driver logs it ──► Microsoft-Windows-Sysmon/Operational
+                                                              │ (eventchannel)
+                                                              ▼
+                                        Wazuh agent ──► Wazuh manager ──► rules 92xxx ──► dashboard
+</code></pre>
+<h2 id="3-prerequisites_1">3. Prerequisites</h2>
+<ul>
+<li>Windows endpoint with the Wazuh agent installed and <strong>Active</strong> in the dashboard</li>
+<li>Administrator PowerShell</li>
+<li>Sysmon from Microsoft Sysinternals and a community config - this lab used <strong>SwiftOnSecurity's <code>sysmonconfig-export.xml</code></strong> (a well-known, sensible baseline)</li>
+</ul>
+<h2 id="4-step-by-step_1">4. Step-by-step</h2>
+<h3 id="step-1-stage-the-files">Step 1 - Stage the files</h3>
+<p>Download <strong>Sysmon</strong> (Sysinternals) and <code>sysmonconfig-export.xml</code> (SwiftOnSecurity/sysmon-config on GitHub) into <code>C:\Sysmon</code>.</p>
+<h3 id="step-2-install-sysmon-with-the-config-admin-powershell">Step 2 - Install Sysmon with the config (Admin PowerShell)</h3>
+<pre><code class="language-powershell">cd C:\Sysmon
+.\sysmon64.exe -accepteula -i sysmonconfig-export.xml
+</code></pre>
+<p><strong>Expected:</strong> <code>Sysmon service installed and started successfully.</code></p>
+<h3 id="step-3-check-it-locally">Step 3 - Check it locally</h3>
+<p>Open <strong>Event Viewer → Applications and Services Logs → Microsoft → Windows → Sysmon → Operational</strong>. You should already see events (ID 1 = process create, ID 13 = registry value set, ...).</p>
+<h3 id="step-4-tell-the-wazuh-agent-to-read-that-log">Step 4 - Tell the Wazuh agent to read that log</h3>
+<p>Edit <code>C:\Program Files (x86)\ossec-agent\ossec.conf</code> (as Administrator) and add <strong>before</strong> <code>&lt;/ossec_config&gt;</code>:</p>
+<pre><code class="language-xml">&lt;localfile&gt;
+  &lt;location&gt;Microsoft-Windows-Sysmon/Operational&lt;/location&gt;
+  &lt;log_format&gt;eventchannel&lt;/log_format&gt;
+&lt;/localfile&gt;
+</code></pre>
+<h3 id="step-5-restart-the-agent">Step 5 - Restart the agent</h3>
+<pre><code class="language-powershell">Restart-Service -Name WazuhSvc
+</code></pre>
+<h3 id="step-6-confirm-the-agent-is-reading-the-channel">Step 6 - Confirm the agent is reading the channel</h3>
+<p>Look in <code>C:\Program Files (x86)\ossec-agent\ossec.log</code> for:
+<code>Analyzing event log: 'Microsoft-Windows-Sysmon/Operational'</code> - and no XML errors.</p>
+<h3 id="step-7-generate-an-event-and-look-in-the-dashboard">Step 7 - Generate an event and look in the dashboard</h3>
+<pre><code class="language-powershell">Start-Process notepad      # creates Sysmon Event ID 1 (process create)
+</code></pre>
+<p>Open <strong>Threat Hunting → Events</strong> for the agent. In this lab <strong>45 Sysmon-derived alerts</strong> appeared (rule IDs <strong>92031, 92205, 92066, 92021</strong>).</p>
+<h2 id="5-evidence-what-to-look-for_1">5. Evidence &amp; what to look for</h2>
+<p><img alt="Figure 2.1 - Sysmon installation in PowerShell" src="images/task2_01_sysmon-install.png" /></p>
+<p><em>Figure 2.1 - Sysmon installation in PowerShell</em></p>
+<blockquote>
+<p>① <code>Sysmon service installed and started successfully.</code> - driver <code>SysmonDrv</code> and service <code>sysmon64</code> are running.</p>
+</blockquote>
+<p><img alt="Figure 2.2 - Local Event Viewer - Sysmon/Operational" src="images/task2_02_event-viewer-sysmon.png" /></p>
+<p><em>Figure 2.2 - Local Event Viewer - Sysmon/Operational</em></p>
+<blockquote>
+<p>① Events with <strong>Source = Sysmon</strong>: Event ID <strong>13</strong> (registry value set), <strong>1</strong> (process create), <strong>22</strong> (DNS query), <strong>4/16</strong> (service/config state).</p>
+</blockquote>
+<p><img alt="Figure 2.3 - Agent log (ossec.log)" src="images/task2_03_agent-log-sysmon-channel.png" /></p>
+<p><em>Figure 2.3 - Agent log (<code>ossec.log</code>)</em></p>
+<blockquote>
+<p>① The agent confirms it is <strong>analyzing</strong> <code>Microsoft-Windows-Sysmon/Operational</code>.</p>
+</blockquote>
+<p><img alt="Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts" src="images/task2_04_dashboard-sysmon-alerts.png" /></p>
+<p><em>Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts</em></p>
+<blockquote>
+<p>① <strong>45 hits</strong> for the Windows agent; look at the <code>rule.id</code> column: 92031 <em>Discovery activity executed</em>, 92205 <em>PowerShell process created an executable file in Windows root folder</em>, 92066 <em>binary in a suspicious location launched by powershell.exe</em>, 92021 <em>Powershell was used to delete files or directories</em>.</p>
+</blockquote>
+<h2 id="6-reading-the-alerts">6. Reading the alerts</h2>
+<p>Wazuh's built-in Sysmon rules (92xxx family) map events to attacker behaviour. Alerts like <em>"Discovery activity executed"</em> or <em>"PowerShell … executable file in Windows root folder"</em> are exactly what an analyst would triage. Many of them fire on normal admin activity too - <strong>tuning</strong> is part of the job.</p>
+<h2 id="7-troubleshooting_1">7. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No events in Event Viewer</td>
+<td>Sysmon not running: <code>Get-Service sysmon64</code>; reinstall with <code>-i</code>.</td>
+</tr>
+<tr>
+<td>Agent restarts but no Sysmon alerts</td>
+<td>Channel name typo - it must be exactly <code>Microsoft-Windows-Sysmon/Operational</code>.</td>
+</tr>
+<tr>
+<td>XML error in <code>ossec.log</code></td>
+<td>Unclosed tag in <code>ossec.conf</code> - re-check the <code>&lt;localfile&gt;</code> block.</td>
+</tr>
+<tr>
+<td>Config edit has no effect</td>
+<td>Editor not run as Administrator, or the agent service was not restarted.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-key-takeaways_1">8. Key takeaways</h2>
+<ul>
+<li>Sysmon + a good config = deep endpoint visibility for free.</li>
+<li>The Wazuh agent reads Windows logs through <strong><code>eventchannel</code></strong> <code>&lt;localfile&gt;</code> blocks.</li>
+<li>Always verify the whole chain: <em>local log → agent log → manager alert</em>.</li>
+</ul>
+<p><a id="task-3"></a></p>
+<h1 id="task-3-monitor-windows-powershell-activity-script-block-logging">Task 3 - Monitor Windows PowerShell Activity (Script Block Logging)</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Beginner</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>20 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Windows endpoint (Wazuh <strong>agent</strong>)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Group Policy, PowerShell Event ID 4104, <code>eventchannel</code> collection</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal_2">1. Goal</h2>
+<p>Turn on <strong>PowerShell Script Block Logging</strong>, then ship Event ID <strong>4104</strong> to Wazuh.</p>
+<p><strong>Why it matters:</strong> PowerShell is one of the most abused tools in real attacks (malware droppers, "living off the land"). Script Block Logging records the <em>actual code</em> PowerShell executes - even if it was obfuscated or typed interactively.</p>
+<h2 id="2-how-it-works_2">2. How it works</h2>
+<pre><code> PowerShell runs code ──► Event ID 4104 &quot;Creating Scriptblock text&quot;
+        ▲                      in Microsoft-Windows-PowerShell/Operational
+   (GPO enables logging)                    │ eventchannel
+                                            ▼
+                                  Wazuh agent ──► manager ──► rule 91816 …
+</code></pre>
+<h2 id="3-prerequisites_2">3. Prerequisites</h2>
+<ul>
+<li>Windows endpoint (Pro/Enterprise - <code>gpedit.msc</code> is not on Home editions) with an <strong>Active</strong> Wazuh agent</li>
+<li>Administrator access</li>
+</ul>
+<h2 id="4-step-by-step_2">4. Step-by-step</h2>
+<h3 id="step-1-enable-the-policy">Step 1 - Enable the policy</h3>
+<p>Run <code>gpedit.msc</code> → <strong>Computer Configuration → Administrative Templates → Windows Components → Windows PowerShell → Turn on PowerShell Script Block Logging → Enabled</strong>.</p>
+<h3 id="step-2-apply-it-immediately">Step 2 - Apply it immediately</h3>
+<pre><code class="language-cmd">gpupdate /force
+</code></pre>
+<p><strong>Expected:</strong> <em>Computer Policy update has completed successfully.</em></p>
+<h3 id="step-3-run-a-test-command-in-a-real-powershell-console">Step 3 - Run a test command (in a real PowerShell console)</h3>
+<pre><code class="language-powershell">Write-Host &quot;Test script block logging&quot;
+</code></pre>
+<h3 id="step-4-verify-locally">Step 4 - Verify locally</h3>
+<p><strong>Event Viewer → Applications and Services Logs → Microsoft → Windows → PowerShell → Operational</strong> → look for <strong>Event ID 4104</strong> <em>"Creating Scriptblock text"</em>.</p>
+<h3 id="step-5-forward-the-channel-to-wazuh">Step 5 - Forward the channel to Wazuh</h3>
+<p>Add to the agent's <code>ossec.conf</code> (before <code>&lt;/ossec_config&gt;</code>):</p>
+<pre><code class="language-xml">&lt;localfile&gt;
+  &lt;location&gt;Microsoft-Windows-PowerShell/Operational&lt;/location&gt;
+  &lt;log_format&gt;eventchannel&lt;/log_format&gt;
+&lt;/localfile&gt;
+</code></pre>
+<h3 id="step-6-restart-and-search">Step 6 - Restart and search</h3>
+<pre><code class="language-powershell">Restart-Service -Name WazuhSvc
+</code></pre>
+<p>In the dashboard search for <code>4104</code> / look for <strong>rule 91816</strong> <em>(Powershell script querying system environment variables)</em>.</p>
+<h2 id="5-evidence-what-to-look-for_2">5. Evidence &amp; what to look for</h2>
+<p><img alt="Figure 3.1 - Group Policy - Script Block Logging" src="images/task3_01_gpo-script-block-logging.png" /></p>
+<p><em>Figure 3.1 - Group Policy - Script Block Logging</em></p>
+<blockquote>
+<p>① The policy radio button is set to <strong>Enabled</strong>.</p>
+</blockquote>
+<p><img alt="Figure 3.2 - gpupdate /force" src="images/task3_02_gpupdate.png" /></p>
+<p><em>Figure 3.2 - <code>gpupdate /force</code></em></p>
+<blockquote>
+<p>① Computer <strong>and</strong> User policy updated successfully.</p>
+</blockquote>
+<p><img alt="Figure 3.3 - Test command in PowerShell" src="images/task3_03_test-command.png" /></p>
+<p><em>Figure 3.3 - Test command in PowerShell</em></p>
+<blockquote>
+<p>① The <code>Write-Host</code> test command (Windows username hidden).</p>
+<p>② Its output - proof the command ran.</p>
+</blockquote>
+<p><img alt="Figure 3.4 - Event Viewer - Event ID 4104" src="images/task3_04_event-viewer-4104.png" /></p>
+<p><em>Figure 3.4 - Event Viewer - Event ID 4104</em></p>
+<blockquote>
+<p>① <strong>Event ID 4104</strong> entries (<em>Execute a Remote Command</em> task category) in the PowerShell/Operational log.</p>
+<p>② Detail pane: <em>Event ID 4104 - Creating Scriptblock text</em> (the account name is hidden).</p>
+</blockquote>
+<p><img alt="Figure 3.5 - Agent configuration" src="images/task3_05_agent-config-powershell.png" /></p>
+<p><em>Figure 3.5 - Agent configuration</em></p>
+<blockquote>
+<p>① The Sysmon <code>&lt;localfile&gt;</code> block from Task 2.</p>
+<p>② The new <strong>PowerShell</strong> <code>&lt;localfile&gt;</code> block - both use <code>eventchannel</code>.</p>
+</blockquote>
+<p><img alt="Figure 3.6 - Wazuh dashboard" src="images/task3_06_dashboard-powershell-alerts.png" /></p>
+<p><em>Figure 3.6 - Wazuh dashboard</em></p>
+<blockquote>
+<p>① <strong>Rule 91816</strong> - <em>Powershell script querying system environment variables</em> (level 4) among the agent's events.</p>
+<p>💡 <strong>Beginner tip:</strong> you will see many 4104 events with the script text <code>prompt</code>. That is PowerShell's own prompt function running every time the console redraws - normal noise, not an attack. Learn what <em>normal</em> looks like before hunting for <em>bad</em>.</p>
+</blockquote>
+<h2 id="6-troubleshooting">6. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No 4104 events locally</td>
+<td>Policy not applied or typed in the wrong console - re-run <code>gpupdate /force</code> and open a fresh PowerShell window.</td>
+</tr>
+<tr>
+<td>Events local but not in Wazuh</td>
+<td>Missing/typo'd <code>&lt;localfile&gt;</code>, or agent not restarted.</td>
+</tr>
+<tr>
+<td><code>gpedit.msc</code> not found</td>
+<td>Windows Home. Use the registry key <code>HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging</code> → <code>EnableScriptBlockLogging = 1</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-key-takeaways">7. Key takeaways</h2>
+<ul>
+<li>Script Block Logging = visibility into <strong>what PowerShell actually ran</strong>.</li>
+<li>Enabling the log is only half the job - the agent must be told to <strong>collect</strong> it.</li>
+<li>Expect noise; detections come from tuning and context.</li>
+</ul>
+<p><a id="task-4"></a></p>
+<h1 id="task-4-ssh-rdp-brute-force-detection-and-automatic-blocking-active-response">Task 4 - SSH &amp; RDP Brute-Force Detection and Automatic Blocking (Active Response)</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Intermediate</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>60-90 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Wazuh manager, Windows agent, Kali Linux (attacker)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Brute-force detection rules, Wazuh Active Response, Hydra (in a lab), safe testing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal_3">1. Goal</h2>
+<p>Detect <strong>SSH</strong> and <strong>RDP</strong> password-guessing attacks and make Wazuh <strong>automatically block the attacker's IP</strong> for a limited time.</p>
+<p><strong>Why it matters:</strong> brute-force is among the most common attacks against exposed services. Detection + automatic containment shortens the time an attacker can keep guessing passwords.</p>
+<h2 id="2-how-it-works_3">2. How it works</h2>
+<pre><code> Kali (Hydra) ──► many failed logins ──► Wazuh rule 5712 (SSH) / 60204 (RDP)
+                                                │
+                                                ▼
+                               Active Response: firewall-drop (Linux) / win_route-null (Windows)
+                                                │ blocks attacker IP for 180 s, then auto-unblocks
+                                                ▼
+                               alerts: 651/652 (SSH block/unblock)   655 (RDP block)
+</code></pre>
+<h2 id="3-prerequisites_3">3. Prerequisites</h2>
+<ul>
+<li>Wazuh manager (Linux) monitoring its own SSH logs</li>
+<li>Windows endpoint with an <strong>Active</strong> agent, and Remote Desktop available</li>
+<li>Kali Linux VM with Hydra (<code>sudo apt install hydra -y</code>)</li>
+<li><strong>All machines are yours and isolated.</strong> Never aim Hydra at anything you do not own.</li>
+</ul>
+<h2 id="4-part-a-ssh-brute-force">4. Part A - SSH brute-force</h2>
+<h3 id="step-1-back-up-the-manager-config">Step 1 - Back up the manager config</h3>
+<pre><code class="language-bash">sudo cp /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.task4.bak
+</code></pre>
+<h3 id="step-2-add-the-ssh-active-response">Step 2 - Add the SSH active response</h3>
+<p>Inside <code>&lt;ossec_config&gt;</code>:</p>
+<pre><code class="language-xml">&lt;active-response&gt;
+  &lt;command&gt;firewall-drop&lt;/command&gt;
+  &lt;location&gt;local&lt;/location&gt;
+  &lt;rules_id&gt;5712,5763&lt;/rules_id&gt;
+  &lt;timeout&gt;180&lt;/timeout&gt;
+&lt;/active-response&gt;
+</code></pre>
+<ul>
+<li><code>firewall-drop</code> = built-in Linux command that adds a firewall rule.</li>
+<li><code>rules_id</code> = alerts that trigger it (5712 and 5763 are SSH brute-force rules).</li>
+<li><code>timeout 180</code> = automatic <strong>unblock after 180 seconds</strong> (so you never lock yourself out for good).</li>
+</ul>
+<h3 id="step-3-validate-and-restart">Step 3 - Validate and restart</h3>
+<pre><code class="language-bash">sudo /var/ossec/bin/wazuh-analysisd -t &amp;&amp; sudo systemctl restart wazuh-manager
+</code></pre>
+<h3 id="step-4-attack-from-kali-lab-only">Step 4 - Attack from Kali (lab only)</h3>
+<pre><code class="language-bash">printf &quot;123456\npassword\nadmin\nqwerty\ntest123\nletmein\nwelcome\nabc123\n&quot; &gt; small.txt
+hydra -l fakeuser -P small.txt -t 4 ssh://&lt;WAZUH_SERVER_IP&gt;
+</code></pre>
+<p>Hydra tries 8 passwords for a <strong>non-existent</strong> user (<code>fakeuser</code>) - harmless but enough to trip the rule.</p>
+<h3 id="step-5-watch-the-detection-and-the-block">Step 5 - Watch the detection and the block</h3>
+<pre><code class="language-bash">sudo tail -f /var/ossec/logs/alerts/alerts.json | grep 5712
+sudo tail -f /var/ossec/logs/active-responses.log
+</code></pre>
+<p><strong>Expected:</strong> rule <strong>5712</strong> (level 10), then <code>firewall-drop add</code>, and exactly 180 s later <code>firewall-drop delete</code>.</p>
+<h3 id="evidence-ssh">Evidence - SSH</h3>
+<p><img alt="Figure 4.1 - Active-response block in ossec.conf" src="images/task4_01_active-response-config.png" /></p>
+<p><em>Figure 4.1 - Active-response block in ossec.conf</em></p>
+<blockquote>
+<p>① The <code>&lt;active-response&gt;</code> block for rules <code>5712,5763</code> with a 180-second timeout. <em>(The AbuseIPDB API key above it from Task 1 is hidden.)</em></p>
+</blockquote>
+<p><img alt="Figure 4.2 - Hydra against SSH" src="images/task4_02_hydra-ssh.png" /></p>
+<p><em>Figure 4.2 - Hydra against SSH</em></p>
+<blockquote>
+<p>① The Hydra command (8 passwords, 4 parallel tasks).</p>
+<p>② Result: <code>0 valid password found</code> - the attack failed, but it was <strong>detected</strong>.</p>
+</blockquote>
+<p><img alt="Figure 4.3 - Alert and active-response log" src="images/task4_03_ssh-alert-and-active-response-log.png" /></p>
+<p><em>Figure 4.3 - Alert and active-response log</em></p>
+<blockquote>
+<p>① Rule <strong>5712</strong> in <code>alerts.json</code>.</p>
+<p>② <em>Host Blocked by firewall-drop Active Response</em> entry (followed later by the unblock).</p>
+</blockquote>
+<p><img alt="Figure 4.4 - Dashboard - rule 5712" src="images/task4_04_dashboard-rule-5712.png" /></p>
+<p><em>Figure 4.4 - Dashboard - rule 5712</em></p>
+<blockquote>
+<p>① The <strong>level 10</strong> alert <em>sshd: brute force trying to get access to the system. Non existent user.</em></p>
+<p>② Search filter <code>rule.id: 5712</code>.</p>
+</blockquote>
+<p><img alt="Figure 4.5 - Dashboard - active response events" src="images/task4_05_dashboard-active-response-ssh.png" /></p>
+<p><em>Figure 4.5 - Dashboard - active response events</em></p>
+<blockquote>
+<p>① Rule <strong>651</strong> <em>Host Blocked by firewall-drop</em> and rule <strong>652</strong> <em>Host Unblocked</em> - the block and the automatic release.</p>
+</blockquote>
+<h2 id="5-part-b-rdp-brute-force">5. Part B - RDP brute-force</h2>
+<h3 id="step-6-enable-remote-desktop-on-the-windows-endpoint">Step 6 - Enable Remote Desktop on the Windows endpoint</h3>
+<p><strong>Settings → System → Remote Desktop → On</strong> (port 3389; leaving <em>Network Level Authentication</em> enabled is recommended).</p>
+<p><img alt="Figure 4.6 - Remote Desktop enabled" src="images/task4_06_rdp-enabled.png" /></p>
+<p><em>Figure 4.6 - Remote Desktop enabled</em></p>
+<blockquote>
+<p>① Remote Desktop switched <strong>On</strong>.</p>
+<p>② Listening on port <strong>3389</strong>.</p>
+</blockquote>
+<h3 id="step-7-attack-from-kali-lab-only">Step 7 - Attack from Kali (lab only)</h3>
+<pre><code class="language-bash">hydra -l fakeuser -P small.txt rdp://&lt;WINDOWS_AGENT_IP&gt;
+</code></pre>
+<p>Hydra warns that RDP dislikes many parallel connections (use <code>-t 1</code>-<code>4</code>) and that its RDP module is experimental - expected.</p>
+<p><img alt="Figure 4.7 - Hydra against RDP" src="images/task4_07_hydra-rdp.png" /></p>
+<p><em>Figure 4.7 - Hydra against RDP</em></p>
+<blockquote>
+<p>① The Hydra RDP command.</p>
+<p>② Hydra attacking the RDP port 3389.</p>
+</blockquote>
+<h3 id="step-8-add-the-windows-active-response-manager-ossecconf">Step 8 - Add the Windows active response (manager <code>ossec.conf</code>)</h3>
+<pre><code class="language-xml">&lt;active-response&gt;
+  &lt;command&gt;win_route-null&lt;/command&gt;
+  &lt;location&gt;local&lt;/location&gt;
+  &lt;rules_id&gt;60204&lt;/rules_id&gt;
+  &lt;timeout&gt;180&lt;/timeout&gt;
+&lt;/active-response&gt;
+</code></pre>
+<p><code>win_route-null</code> adds a <strong>null route</strong> on the Windows machine so traffic to/from the attacker IP is dropped. Restart the manager again, then <strong>re-run Hydra</strong>.</p>
+<p><img alt="Figure 4.8 - Dashboard - RDP brute-force detection" src="images/task4_08_dashboard-rule-60204.png" /></p>
+<p><em>Figure 4.8 - Dashboard - RDP brute-force detection</em></p>
+<blockquote>
+<p>① <strong>1,331 events</strong> in the selected time window for the Windows agent (mostly rule 60122 <em>Logon Failure - Unknown user or bad password</em>).</p>
+<p>② Rule <strong>60204</strong> - <em>Multiple Windows Logon Failures</em> (level 10): the brute-force detection.</p>
+</blockquote>
+<p><img alt="Figure 4.9 - Dashboard - RDP active response" src="images/task4_09_dashboard-route-null-block.png" /></p>
+<p><em>Figure 4.9 - Dashboard - RDP active response</em></p>
+<blockquote>
+<p>① Rule <strong>655</strong> <em>Host Blocked by route-null Active Response</em> - the automatic block.</p>
+<p>② Rule <strong>60204</strong> about a second earlier (the list is newest-first) - detection first, then automatic response.</p>
+</blockquote>
+<h2 id="6-troubleshooting_1">6. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Detected but never blocked</td>
+<td>Active-response block misplaced/typo'd, or the agent running the response is offline. Check <code>/var/ossec/logs/active-responses.log</code> (Linux) or <code>ossec.log</code> (Windows).</td>
+</tr>
+<tr>
+<td>Blocked forever</td>
+<td><code>&lt;timeout&gt;</code> missing - always set one. Remove stuck rules with <code>sudo iptables -L -n</code> / <code>route print</code>.</td>
+</tr>
+<tr>
+<td>Hydra RDP shows <code>connection failed</code></td>
+<td>Lower threads (<code>-t 1</code>), confirm RDP is on and the firewall allows 3389.</td>
+</tr>
+<tr>
+<td>You blocked yourself</td>
+<td>Never test from your admin machine; use the Kali VM and a short timeout.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-key-takeaways_1">7. Key takeaways</h2>
+<ul>
+<li><strong>Detect → respond</strong> can be automated, but always with a <strong>timeout</strong> and an <strong>allow-list</strong> in production.</li>
+<li>The same idea works on Linux (<code>firewall-drop</code>) and Windows (<code>win_route-null</code>).</li>
+<li>Document the <em>evidence chain</em>: attack command → alert → active-response log → dashboard.</li>
+</ul>
+<p><a id="task-5"></a></p>
+<h1 id="task-5-usb-device-detection-on-windows-and-linux">Task 5 - USB Device Detection on Windows and Linux</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Beginner → Intermediate</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>30-45 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Windows endpoint + Kali Linux endpoint (both Wazuh agents)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Windows PnP auditing (Event 6416), Linux kernel/USB logs, adding a second agent</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal_4">1. Goal</h2>
+<p>Be alerted when a <strong>USB storage device</strong> is plugged into a Windows <strong>and</strong> a Linux endpoint.</p>
+<p><strong>Why it matters:</strong> removable media is a classic path for data theft and malware delivery. Knowing <em>when and where</em> a USB device appeared is a basic insider-threat control.</p>
+<h2 id="2-how-it-works_4">2. How it works</h2>
+<pre><code> Windows: USB plugged ► Security Event 6416 ► Wazuh rule 60227 (level 8)
+ Linux  : USB plugged ► kernel/journal log  ► Wazuh rules 81101 (attached) / 81102 (disconnected)
+</code></pre>
+<h2 id="3-prerequisites_4">3. Prerequisites</h2>
+<ul>
+<li>Windows agent <strong>Active</strong>; elevated Command Prompt</li>
+<li>A Linux machine (Kali used here) that can reach the manager</li>
+<li>A USB flash drive (a throw-away one is best)</li>
+</ul>
+<h2 id="4-part-a-windows">4. Part A - Windows</h2>
+<h3 id="step-1-enable-plug-and-play-auditing-elevated-cmd">Step 1 - Enable Plug and Play auditing (elevated CMD)</h3>
+<pre><code class="language-cmd">auditpol /set /subcategory:&quot;Plug and Play Events&quot; /success:enable
+</code></pre>
+<p><strong>Expected:</strong> <em>The command was successfully executed.</em></p>
+<h3 id="step-2-plug-in-the-usb-drive-and-check-event-viewer">Step 2 - Plug in the USB drive and check Event Viewer</h3>
+<p><strong>Event Viewer → Windows Logs → Security</strong> → <strong>Event ID 6416</strong> <em>"A new external device was recognized by the system."</em></p>
+<h3 id="step-3-check-wazuh">Step 3 - Check Wazuh</h3>
+<p>In the agent's events look for <strong>rule 60227</strong> <em>(A new external device was recognized by the system, level 8)</em>.</p>
+<p><img alt="Figure 5.1 - Enable PnP auditing" src="images/task5_01_enable-pnp-auditing.png" /></p>
+<p><em>Figure 5.1 - Enable PnP auditing</em></p>
+<blockquote>
+<p>① The <code>auditpol</code> command.</p>
+<p>② Success message.</p>
+</blockquote>
+<p><img alt="Figure 5.2 - Event Viewer - Event ID 6416" src="images/task5_02_event-viewer-6416.png" /></p>
+<p><em>Figure 5.2 - Event Viewer - Event ID 6416</em></p>
+<blockquote>
+<p>① Rows with <strong>Event ID 6416</strong> - <em>Plug and Play Events</em>.</p>
+<p>② Detail pane: the <strong>Device Name</strong> of the USB drive (hidden in this version).</p>
+</blockquote>
+<p><img alt="Figure 5.3 - Wazuh dashboard - rule 60227" src="images/task5_03_dashboard-rule-60227.png" /></p>
+<p><em>Figure 5.3 - Wazuh dashboard - rule 60227</em></p>
+<blockquote>
+<p>① Eight <strong>rule 60227</strong> (level 8) alerts - one per recognised device event.</p>
+<p>✅ <strong>Bonus:</strong> in Figure 3.6 you can also see Wazuh's SCA check <em>"CIS Microsoft Windows 11 Enterprise Benchmark: Ensure 'Audit PNP Activity' is set to include 'Success'"</em> change from <strong>failed to passed</strong> after this step - a nice confirmation that the audit policy is now active.</p>
+</blockquote>
+<h2 id="5-part-b-linux-kali">5. Part B - Linux (Kali)</h2>
+<h3 id="step-4-register-the-linux-agent">Step 4 - Register the Linux agent</h3>
+<p>Install the Wazuh agent on Kali pointing to your manager (see the Wazuh docs: <em>Install Wazuh agent → Linux (APT)</em>), then:</p>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now wazuh-agent
+</code></pre>
+<p>It appears in the dashboard as agent <strong>kali (ID 004)</strong>.</p>
+<p><img alt="Figure 5.4 - Agents list" src="images/task5_04_linux-agent-registered.png" /></p>
+<p><em>Figure 5.4 - Agents list</em></p>
+<blockquote>
+<p>① Agent <strong>kali (004)</strong> registered. Right after registration it shows <em>never connected</em> until the agent service starts and connects - the alerts in Figure 5.6 prove it did.</p>
+<p>② The Windows agent for comparison: <strong>active</strong>.</p>
+</blockquote>
+<h3 id="step-5-plug-unplug-a-usb-device-and-confirm-at-kernel-level">Step 5 - Plug / unplug a USB device and confirm at kernel level</h3>
+<pre><code class="language-bash">sudo journalctl -k | grep -i usb
+</code></pre>
+<p><img alt="Figure 5.5 - Kernel log" src="images/task5_05_linux-kernel-log.png" /></p>
+<p><em>Figure 5.5 - Kernel log</em></p>
+<blockquote>
+<p>① The kernel logs the USB event (<code>usb 1-2: USB disconnect</code>).</p>
+</blockquote>
+<h3 id="step-6-check-wazuh">Step 6 - Check Wazuh</h3>
+<p>Select the <code>kali</code> agent and search <code>usb</code>.</p>
+<p><img alt="Figure 5.6 - Dashboard - Linux USB alerts" src="images/task5_06_dashboard-usb-rules-81101-81102.png" /></p>
+<p><em>Figure 5.6 - Dashboard - Linux USB alerts</em></p>
+<blockquote>
+<p>① Rules <strong>81101</strong> <em>Attached USB Storage</em> and <strong>81102</strong> <em>USB device disconnected</em> (level 3).</p>
+<p>② <strong>4 hits</strong> for the search <code>usb</code>.</p>
+</blockquote>
+<h2 id="6-troubleshooting_2">6. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No 6416 events on Windows</td>
+<td>Audit policy not enabled - re-run <code>auditpol</code>, verify with <code>auditpol /get /subcategory:"Plug and Play Events"</code>.</td>
+</tr>
+<tr>
+<td>Windows alerts missing in Wazuh</td>
+<td>Security channel not collected (it is by default - check agent is Active).</td>
+</tr>
+<tr>
+<td>Linux agent stays <em>never connected</em></td>
+<td>Wrong manager IP, firewall on ports 1514/1515, or agent service not started.</td>
+</tr>
+<tr>
+<td>Hard to find Linux USB alerts</td>
+<td>Filter by agent and search <code>usb</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-key-takeaways_2">7. Key takeaways</h2>
+<ul>
+<li>Windows needs <strong>auditing enabled first</strong>; Linux gets USB events from the kernel log automatically.</li>
+<li>One manager can watch <strong>mixed OS</strong> endpoints - the main advantage of a SIEM.</li>
+<li>USB alerts are most valuable when combined with <em>who</em> and <em>which host</em>.</li>
+</ul>
+<h2 id="results-at-a-glance">Results at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>What was detected / automated</th>
+<th>Key Wazuh rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>AbuseIPDB integration</td>
+<td>Source IPs of failed SSH logins are auto-checked; result added as a new alert</td>
+<td>5710 → <strong>100200</strong> (custom)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sysmon monitoring</td>
+<td>Sysmon events (process create, registry, DNS) ingested; 45 alerts in the test window</td>
+<td>92031, 92205, 92066, 92021</td>
+</tr>
+<tr>
+<td>3</td>
+<td>PowerShell logging</td>
+<td>Script Block Logging (Event 4104) collected and alerted</td>
+<td>91816</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Brute-force + Active Response</td>
+<td>SSH &amp; RDP brute-force detected; attacker IP <strong>auto-blocked</strong> then auto-released</td>
+<td>5712, 651, 652 · 60204, 655</td>
+</tr>
+<tr>
+<td>5</td>
+<td>USB detection</td>
+<td>USB insertion on Windows and Linux detected</td>
+<td>60227 · 81101, 81102</td>
+</tr>
+</tbody>
+</table>
+<h2 id="skills-demonstrated">Skills demonstrated</h2>
+<ul>
+<li>SIEM deployment &amp; operation (<strong>Wazuh</strong>): agents, <code>ossec.conf</code>, custom integrations, custom rules, active response</li>
+<li>Endpoint telemetry: <strong>Sysmon</strong>, PowerShell Script Block Logging, Windows audit policy</li>
+<li><strong>Threat-intelligence enrichment</strong> (AbuseIPDB API)</li>
+<li>Attack simulation in a safe lab (<strong>Hydra</strong>) and verification of detections</li>
+<li>Linux + Windows administration, log analysis, documentation of evidence</li>
+</ul>
+<h2 id="mitre-attck-mapping-reference">MITRE ATT&amp;CK mapping (reference)</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Technique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 4 (SSH)</td>
+<td>T1110.001 Brute Force: Password Guessing <em>(shown in the rule 5710 alert)</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>T1059.001 Command and Scripting Interpreter: PowerShell</td>
+</tr>
+<tr>
+<td>4 (RDP)</td>
+<td>T1110 Brute Force · T1021.001 Remote Services: RDP</td>
+</tr>
+<tr>
+<td>5</td>
+<td>T1200 Hardware Additions · T1052.001 Exfiltration over USB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="possible-next-steps">Possible next steps</h2>
+<ul>
+<li>Raise severity automatically for AbuseIPDB scores ≥ 50 (optional rule in <code>configs/local_rules.xml</code>)</li>
+<li>Add an <strong>allow-list</strong> to active response so trusted/admin IPs are never blocked</li>
+<li>Send high-severity alerts to email/Slack/TheHive</li>
+<li>Write custom detection rules for specific Sysmon events (e.g. encoded PowerShell)</li>
+</ul>
+<h2 id="security-hygiene-notes">Security &amp; hygiene notes</h2>
+<ul>
+<li>No credentials, API keys or public IPs are published in this repository.</li>
+<li>If a secret ever appears in a screenshot, <strong>rotate it</strong> - blacking it out afterwards is not enough.</li>
+<li>Brute-force tools were used <strong>only</strong> against lab machines owned by the author.</li>
+</ul>
+<hr />
+<p><strong>Muhammad Shahzaib</strong> · <a href="https://www.linkedin.com/in/muhammad-shahzaib-jatt">LinkedIn</a></p></article><script>var r=document.documentElement;try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light'}catch(e){}
+document.getElementById('t').onclick=function(){var v=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}}</script></body></html>

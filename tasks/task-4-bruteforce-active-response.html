@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task 4 - SSH & RDP Brute-Force Detection and Automatic Blocking (Active Response) · Wazuh SIEM Lab</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>:root{--bg:#0b1220;--card:#111a2e;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}.bar{position:sticky;top:0;display:flex;gap:16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar b{margin-right:auto}.bar a{text-decoration:none}.bar button{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer}
+article{max-width:880px;margin:auto;padding:20px 20px 70px}h1{font-size:32px;line-height:1.2}h2{margin-top:38px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;display:block;margin:14px 0 4px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
+blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+<article><h1 id="task-4-ssh-rdp-brute-force-detection-and-automatic-blocking-active-response">Task 4 - SSH &amp; RDP Brute-Force Detection and Automatic Blocking (Active Response)</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Intermediate</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>60-90 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Wazuh manager, Windows agent, Kali Linux (attacker)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Brute-force detection rules, Wazuh Active Response, Hydra (in a lab), safe testing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal">1. Goal</h2>
+<p>Detect <strong>SSH</strong> and <strong>RDP</strong> password-guessing attacks and make Wazuh <strong>automatically block the attacker's IP</strong> for a limited time.</p>
+<p><strong>Why it matters:</strong> brute-force is among the most common attacks against exposed services. Detection + automatic containment shortens the time an attacker can keep guessing passwords.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<pre><code> Kali (Hydra) ──► many failed logins ──► Wazuh rule 5712 (SSH) / 60204 (RDP)
+                                                │
+                                                ▼
+                               Active Response: firewall-drop (Linux) / win_route-null (Windows)
+                                                │ blocks attacker IP for 180 s, then auto-unblocks
+                                                ▼
+                               alerts: 651/652 (SSH block/unblock)   655 (RDP block)
+</code></pre>
+<h2 id="3-prerequisites">3. Prerequisites</h2>
+<ul>
+<li>Wazuh manager (Linux) monitoring its own SSH logs</li>
+<li>Windows endpoint with an <strong>Active</strong> agent, and Remote Desktop available</li>
+<li>Kali Linux VM with Hydra (<code>sudo apt install hydra -y</code>)</li>
+<li><strong>All machines are yours and isolated.</strong> Never aim Hydra at anything you do not own.</li>
+</ul>
+<h2 id="4-part-a-ssh-brute-force">4. Part A - SSH brute-force</h2>
+<h3 id="step-1-back-up-the-manager-config">Step 1 - Back up the manager config</h3>
+<pre><code class="language-bash">sudo cp /var/ossec/etc/ossec.conf /var/ossec/etc/ossec.conf.task4.bak
+</code></pre>
+<h3 id="step-2-add-the-ssh-active-response">Step 2 - Add the SSH active response</h3>
+<p>Inside <code>&lt;ossec_config&gt;</code>:</p>
+<pre><code class="language-xml">&lt;active-response&gt;
+  &lt;command&gt;firewall-drop&lt;/command&gt;
+  &lt;location&gt;local&lt;/location&gt;
+  &lt;rules_id&gt;5712,5763&lt;/rules_id&gt;
+  &lt;timeout&gt;180&lt;/timeout&gt;
+&lt;/active-response&gt;
+</code></pre>
+<ul>
+<li><code>firewall-drop</code> = built-in Linux command that adds a firewall rule.</li>
+<li><code>rules_id</code> = alerts that trigger it (5712 and 5763 are SSH brute-force rules).</li>
+<li><code>timeout 180</code> = automatic <strong>unblock after 180 seconds</strong> (so you never lock yourself out for good).</li>
+</ul>
+<h3 id="step-3-validate-and-restart">Step 3 - Validate and restart</h3>
+<pre><code class="language-bash">sudo /var/ossec/bin/wazuh-analysisd -t &amp;&amp; sudo systemctl restart wazuh-manager
+</code></pre>
+<h3 id="step-4-attack-from-kali-lab-only">Step 4 - Attack from Kali (lab only)</h3>
+<pre><code class="language-bash">printf &quot;123456\npassword\nadmin\nqwerty\ntest123\nletmein\nwelcome\nabc123\n&quot; &gt; small.txt
+hydra -l fakeuser -P small.txt -t 4 ssh://&lt;WAZUH_SERVER_IP&gt;
+</code></pre>
+<p>Hydra tries 8 passwords for a <strong>non-existent</strong> user (<code>fakeuser</code>) - harmless but enough to trip the rule.</p>
+<h3 id="step-5-watch-the-detection-and-the-block">Step 5 - Watch the detection and the block</h3>
+<pre><code class="language-bash">sudo tail -f /var/ossec/logs/alerts/alerts.json | grep 5712
+sudo tail -f /var/ossec/logs/active-responses.log
+</code></pre>
+<p><strong>Expected:</strong> rule <strong>5712</strong> (level 10), then <code>firewall-drop add</code>, and exactly 180 s later <code>firewall-drop delete</code>.</p>
+<h3 id="evidence-ssh">Evidence - SSH</h3>
+<p><img alt="Figure 4.1 - Active-response block in ossec.conf" src="../images/task4_01_active-response-config.png" /></p>
+<p><em>Figure 4.1 - Active-response block in ossec.conf</em></p>
+<blockquote>
+<p>① The <code>&lt;active-response&gt;</code> block for rules <code>5712,5763</code> with a 180-second timeout. <em>(The AbuseIPDB API key above it from Task 1 is hidden.)</em></p>
+</blockquote>
+<p><img alt="Figure 4.2 - Hydra against SSH" src="../images/task4_02_hydra-ssh.png" /></p>
+<p><em>Figure 4.2 - Hydra against SSH</em></p>
+<blockquote>
+<p>① The Hydra command (8 passwords, 4 parallel tasks).</p>
+<p>② Result: <code>0 valid password found</code> - the attack failed, but it was <strong>detected</strong>.</p>
+</blockquote>
+<p><img alt="Figure 4.3 - Alert and active-response log" src="../images/task4_03_ssh-alert-and-active-response-log.png" /></p>
+<p><em>Figure 4.3 - Alert and active-response log</em></p>
+<blockquote>
+<p>① Rule <strong>5712</strong> in <code>alerts.json</code>.</p>
+<p>② <em>Host Blocked by firewall-drop Active Response</em> entry (followed later by the unblock).</p>
+</blockquote>
+<p><img alt="Figure 4.4 - Dashboard - rule 5712" src="../images/task4_04_dashboard-rule-5712.png" /></p>
+<p><em>Figure 4.4 - Dashboard - rule 5712</em></p>
+<blockquote>
+<p>① The <strong>level 10</strong> alert <em>sshd: brute force trying to get access to the system. Non existent user.</em></p>
+<p>② Search filter <code>rule.id: 5712</code>.</p>
+</blockquote>
+<p><img alt="Figure 4.5 - Dashboard - active response events" src="../images/task4_05_dashboard-active-response-ssh.png" /></p>
+<p><em>Figure 4.5 - Dashboard - active response events</em></p>
+<blockquote>
+<p>① Rule <strong>651</strong> <em>Host Blocked by firewall-drop</em> and rule <strong>652</strong> <em>Host Unblocked</em> - the block and the automatic release.</p>
+</blockquote>
+<h2 id="5-part-b-rdp-brute-force">5. Part B - RDP brute-force</h2>
+<h3 id="step-6-enable-remote-desktop-on-the-windows-endpoint">Step 6 - Enable Remote Desktop on the Windows endpoint</h3>
+<p><strong>Settings → System → Remote Desktop → On</strong> (port 3389; leaving <em>Network Level Authentication</em> enabled is recommended).</p>
+<p><img alt="Figure 4.6 - Remote Desktop enabled" src="../images/task4_06_rdp-enabled.png" /></p>
+<p><em>Figure 4.6 - Remote Desktop enabled</em></p>
+<blockquote>
+<p>① Remote Desktop switched <strong>On</strong>.</p>
+<p>② Listening on port <strong>3389</strong>.</p>
+</blockquote>
+<h3 id="step-7-attack-from-kali-lab-only">Step 7 - Attack from Kali (lab only)</h3>
+<pre><code class="language-bash">hydra -l fakeuser -P small.txt rdp://&lt;WINDOWS_AGENT_IP&gt;
+</code></pre>
+<p>Hydra warns that RDP dislikes many parallel connections (use <code>-t 1</code>-<code>4</code>) and that its RDP module is experimental - expected.</p>
+<p><img alt="Figure 4.7 - Hydra against RDP" src="../images/task4_07_hydra-rdp.png" /></p>
+<p><em>Figure 4.7 - Hydra against RDP</em></p>
+<blockquote>
+<p>① The Hydra RDP command.</p>
+<p>② Hydra attacking the RDP port 3389.</p>
+</blockquote>
+<h3 id="step-8-add-the-windows-active-response-manager-ossecconf">Step 8 - Add the Windows active response (manager <code>ossec.conf</code>)</h3>
+<pre><code class="language-xml">&lt;active-response&gt;
+  &lt;command&gt;win_route-null&lt;/command&gt;
+  &lt;location&gt;local&lt;/location&gt;
+  &lt;rules_id&gt;60204&lt;/rules_id&gt;
+  &lt;timeout&gt;180&lt;/timeout&gt;
+&lt;/active-response&gt;
+</code></pre>
+<p><code>win_route-null</code> adds a <strong>null route</strong> on the Windows machine so traffic to/from the attacker IP is dropped. Restart the manager again, then <strong>re-run Hydra</strong>.</p>
+<p><img alt="Figure 4.8 - Dashboard - RDP brute-force detection" src="../images/task4_08_dashboard-rule-60204.png" /></p>
+<p><em>Figure 4.8 - Dashboard - RDP brute-force detection</em></p>
+<blockquote>
+<p>① <strong>1,331 events</strong> in the selected time window for the Windows agent (mostly rule 60122 <em>Logon Failure - Unknown user or bad password</em>).</p>
+<p>② Rule <strong>60204</strong> - <em>Multiple Windows Logon Failures</em> (level 10): the brute-force detection.</p>
+</blockquote>
+<p><img alt="Figure 4.9 - Dashboard - RDP active response" src="../images/task4_09_dashboard-route-null-block.png" /></p>
+<p><em>Figure 4.9 - Dashboard - RDP active response</em></p>
+<blockquote>
+<p>① Rule <strong>655</strong> <em>Host Blocked by route-null Active Response</em> - the automatic block.</p>
+<p>② Rule <strong>60204</strong> about a second earlier (the list is newest-first) - detection first, then automatic response.</p>
+</blockquote>
+<h2 id="6-troubleshooting">6. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Detected but never blocked</td>
+<td>Active-response block misplaced/typo'd, or the agent running the response is offline. Check <code>/var/ossec/logs/active-responses.log</code> (Linux) or <code>ossec.log</code> (Windows).</td>
+</tr>
+<tr>
+<td>Blocked forever</td>
+<td><code>&lt;timeout&gt;</code> missing - always set one. Remove stuck rules with <code>sudo iptables -L -n</code> / <code>route print</code>.</td>
+</tr>
+<tr>
+<td>Hydra RDP shows <code>connection failed</code></td>
+<td>Lower threads (<code>-t 1</code>), confirm RDP is on and the firewall allows 3389.</td>
+</tr>
+<tr>
+<td>You blocked yourself</td>
+<td>Never test from your admin machine; use the Kali VM and a short timeout.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-key-takeaways">7. Key takeaways</h2>
+<ul>
+<li><strong>Detect → respond</strong> can be automated, but always with a <strong>timeout</strong> and an <strong>allow-list</strong> in production.</li>
+<li>The same idea works on Linux (<code>firewall-drop</code>) and Windows (<code>win_route-null</code>).</li>
+<li>Document the <em>evidence chain</em>: attack command → alert → active-response log → dashboard.</li>
+</ul>
+<blockquote>
+<p><strong>Lab safety note:</strong> everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.</p>
+</blockquote>
+<hr />
+<p>⬅️ <a href="task-3-powershell-monitoring.html">Previous: Task 3</a> · <a href="../README.html">🏠 Back to README</a> · <a href="task-5-usb-detection.html">Next: Task 5</a> ➡️</p></article><script>var r=document.documentElement;try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light'}catch(e){}
+document.getElementById('t').onclick=function(){var v=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}}</script></body></html>

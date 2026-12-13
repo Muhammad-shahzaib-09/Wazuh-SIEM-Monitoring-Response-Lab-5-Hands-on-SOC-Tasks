@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task 5 - USB Device Detection on Windows and Linux · Wazuh SIEM Lab</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>:root{--bg:#0b1220;--card:#111a2e;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}.bar{position:sticky;top:0;display:flex;gap:16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar b{margin-right:auto}.bar a{text-decoration:none}.bar button{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer}
+article{max-width:880px;margin:auto;padding:20px 20px 70px}h1{font-size:32px;line-height:1.2}h2{margin-top:38px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;display:block;margin:14px 0 4px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
+blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+<article><h1 id="task-5-usb-device-detection-on-windows-and-linux">Task 5 - USB Device Detection on Windows and Linux</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Beginner → Intermediate</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>30-45 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Windows endpoint + Kali Linux endpoint (both Wazuh agents)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Windows PnP auditing (Event 6416), Linux kernel/USB logs, adding a second agent</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal">1. Goal</h2>
+<p>Be alerted when a <strong>USB storage device</strong> is plugged into a Windows <strong>and</strong> a Linux endpoint.</p>
+<p><strong>Why it matters:</strong> removable media is a classic path for data theft and malware delivery. Knowing <em>when and where</em> a USB device appeared is a basic insider-threat control.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<pre><code> Windows: USB plugged ► Security Event 6416 ► Wazuh rule 60227 (level 8)
+ Linux  : USB plugged ► kernel/journal log  ► Wazuh rules 81101 (attached) / 81102 (disconnected)
+</code></pre>
+<h2 id="3-prerequisites">3. Prerequisites</h2>
+<ul>
+<li>Windows agent <strong>Active</strong>; elevated Command Prompt</li>
+<li>A Linux machine (Kali used here) that can reach the manager</li>
+<li>A USB flash drive (a throw-away one is best)</li>
+</ul>
+<h2 id="4-part-a-windows">4. Part A - Windows</h2>
+<h3 id="step-1-enable-plug-and-play-auditing-elevated-cmd">Step 1 - Enable Plug and Play auditing (elevated CMD)</h3>
+<pre><code class="language-cmd">auditpol /set /subcategory:&quot;Plug and Play Events&quot; /success:enable
+</code></pre>
+<p><strong>Expected:</strong> <em>The command was successfully executed.</em></p>
+<h3 id="step-2-plug-in-the-usb-drive-and-check-event-viewer">Step 2 - Plug in the USB drive and check Event Viewer</h3>
+<p><strong>Event Viewer → Windows Logs → Security</strong> → <strong>Event ID 6416</strong> <em>"A new external device was recognized by the system."</em></p>
+<h3 id="step-3-check-wazuh">Step 3 - Check Wazuh</h3>
+<p>In the agent's events look for <strong>rule 60227</strong> <em>(A new external device was recognized by the system, level 8)</em>.</p>
+<p><img alt="Figure 5.1 - Enable PnP auditing" src="../images/task5_01_enable-pnp-auditing.png" /></p>
+<p><em>Figure 5.1 - Enable PnP auditing</em></p>
+<blockquote>
+<p>① The <code>auditpol</code> command.</p>
+<p>② Success message.</p>
+</blockquote>
+<p><img alt="Figure 5.2 - Event Viewer - Event ID 6416" src="../images/task5_02_event-viewer-6416.png" /></p>
+<p><em>Figure 5.2 - Event Viewer - Event ID 6416</em></p>
+<blockquote>
+<p>① Rows with <strong>Event ID 6416</strong> - <em>Plug and Play Events</em>.</p>
+<p>② Detail pane: the <strong>Device Name</strong> of the USB drive (hidden in this version).</p>
+</blockquote>
+<p><img alt="Figure 5.3 - Wazuh dashboard - rule 60227" src="../images/task5_03_dashboard-rule-60227.png" /></p>
+<p><em>Figure 5.3 - Wazuh dashboard - rule 60227</em></p>
+<blockquote>
+<p>① Eight <strong>rule 60227</strong> (level 8) alerts - one per recognised device event.</p>
+<p>✅ <strong>Bonus:</strong> in Figure 3.6 you can also see Wazuh's SCA check <em>"CIS Microsoft Windows 11 Enterprise Benchmark: Ensure 'Audit PNP Activity' is set to include 'Success'"</em> change from <strong>failed to passed</strong> after this step - a nice confirmation that the audit policy is now active.</p>
+</blockquote>
+<h2 id="5-part-b-linux-kali">5. Part B - Linux (Kali)</h2>
+<h3 id="step-4-register-the-linux-agent">Step 4 - Register the Linux agent</h3>
+<p>Install the Wazuh agent on Kali pointing to your manager (see the Wazuh docs: <em>Install Wazuh agent → Linux (APT)</em>), then:</p>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl enable --now wazuh-agent
+</code></pre>
+<p>It appears in the dashboard as agent <strong>kali (ID 004)</strong>.</p>
+<p><img alt="Figure 5.4 - Agents list" src="../images/task5_04_linux-agent-registered.png" /></p>
+<p><em>Figure 5.4 - Agents list</em></p>
+<blockquote>
+<p>① Agent <strong>kali (004)</strong> registered. Right after registration it shows <em>never connected</em> until the agent service starts and connects - the alerts in Figure 5.6 prove it did.</p>
+<p>② The Windows agent for comparison: <strong>active</strong>.</p>
+</blockquote>
+<h3 id="step-5-plug-unplug-a-usb-device-and-confirm-at-kernel-level">Step 5 - Plug / unplug a USB device and confirm at kernel level</h3>
+<pre><code class="language-bash">sudo journalctl -k | grep -i usb
+</code></pre>
+<p><img alt="Figure 5.5 - Kernel log" src="../images/task5_05_linux-kernel-log.png" /></p>
+<p><em>Figure 5.5 - Kernel log</em></p>
+<blockquote>
+<p>① The kernel logs the USB event (<code>usb 1-2: USB disconnect</code>).</p>
+</blockquote>
+<h3 id="step-6-check-wazuh">Step 6 - Check Wazuh</h3>
+<p>Select the <code>kali</code> agent and search <code>usb</code>.</p>
+<p><img alt="Figure 5.6 - Dashboard - Linux USB alerts" src="../images/task5_06_dashboard-usb-rules-81101-81102.png" /></p>
+<p><em>Figure 5.6 - Dashboard - Linux USB alerts</em></p>
+<blockquote>
+<p>① Rules <strong>81101</strong> <em>Attached USB Storage</em> and <strong>81102</strong> <em>USB device disconnected</em> (level 3).</p>
+<p>② <strong>4 hits</strong> for the search <code>usb</code>.</p>
+</blockquote>
+<h2 id="6-troubleshooting">6. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No 6416 events on Windows</td>
+<td>Audit policy not enabled - re-run <code>auditpol</code>, verify with <code>auditpol /get /subcategory:"Plug and Play Events"</code>.</td>
+</tr>
+<tr>
+<td>Windows alerts missing in Wazuh</td>
+<td>Security channel not collected (it is by default - check agent is Active).</td>
+</tr>
+<tr>
+<td>Linux agent stays <em>never connected</em></td>
+<td>Wrong manager IP, firewall on ports 1514/1515, or agent service not started.</td>
+</tr>
+<tr>
+<td>Hard to find Linux USB alerts</td>
+<td>Filter by agent and search <code>usb</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-key-takeaways">7. Key takeaways</h2>
+<ul>
+<li>Windows needs <strong>auditing enabled first</strong>; Linux gets USB events from the kernel log automatically.</li>
+<li>One manager can watch <strong>mixed OS</strong> endpoints - the main advantage of a SIEM.</li>
+<li>USB alerts are most valuable when combined with <em>who</em> and <em>which host</em>.</li>
+</ul>
+<blockquote>
+<p><strong>Lab safety note:</strong> everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.</p>
+</blockquote>
+<hr />
+<p>⬅️ <a href="task-4-bruteforce-active-response.html">Previous: Task 4</a> · <a href="../README.html">🏠 Back to README</a></p></article><script>var r=document.documentElement;try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light'}catch(e){}
+document.getElementById('t').onclick=function(){var v=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}}</script></body></html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task 2 - Monitor Windows Sysmon Events with Wazuh · Wazuh SIEM Lab</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>:root{--bg:#0b1220;--card:#111a2e;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}.bar{position:sticky;top:0;display:flex;gap:16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar b{margin-right:auto}.bar a{text-decoration:none}.bar button{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer}
+article{max-width:880px;margin:auto;padding:20px 20px 70px}h1{font-size:32px;line-height:1.2}h2{margin-top:38px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;display:block;margin:14px 0 4px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
+blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+<article><h1 id="task-2-monitor-windows-sysmon-events-with-wazuh">Task 2 - Monitor Windows Sysmon Events with Wazuh</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Beginner → Intermediate</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>30 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Windows endpoint (Wazuh <strong>agent</strong>)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Sysmon, Windows Event Channels, forwarding logs with the Wazuh agent</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal">1. Goal</h2>
+<p>Install <strong>Sysmon</strong> (System Monitor) on a Windows machine, forward its log to Wazuh, and confirm that process-creation and other low-level events arrive as alerts.</p>
+<p><strong>Why it matters:</strong> the default Windows logs say very little about <em>what processes did</em>. Sysmon records process creation (Event ID 1), network connections (3), registry changes (13), DNS queries (22) and more - the raw material for most endpoint detections.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<pre><code> Windows process starts ──► Sysmon driver logs it ──► Microsoft-Windows-Sysmon/Operational
+                                                              │ (eventchannel)
+                                                              ▼
+                                        Wazuh agent ──► Wazuh manager ──► rules 92xxx ──► dashboard
+</code></pre>
+<h2 id="3-prerequisites">3. Prerequisites</h2>
+<ul>
+<li>Windows endpoint with the Wazuh agent installed and <strong>Active</strong> in the dashboard</li>
+<li>Administrator PowerShell</li>
+<li>Sysmon from Microsoft Sysinternals and a community config - this lab used <strong>SwiftOnSecurity's <code>sysmonconfig-export.xml</code></strong> (a well-known, sensible baseline)</li>
+</ul>
+<h2 id="4-step-by-step">4. Step-by-step</h2>
+<h3 id="step-1-stage-the-files">Step 1 - Stage the files</h3>
+<p>Download <strong>Sysmon</strong> (Sysinternals) and <code>sysmonconfig-export.xml</code> (SwiftOnSecurity/sysmon-config on GitHub) into <code>C:\Sysmon</code>.</p>
+<h3 id="step-2-install-sysmon-with-the-config-admin-powershell">Step 2 - Install Sysmon with the config (Admin PowerShell)</h3>
+<pre><code class="language-powershell">cd C:\Sysmon
+.\sysmon64.exe -accepteula -i sysmonconfig-export.xml
+</code></pre>
+<p><strong>Expected:</strong> <code>Sysmon service installed and started successfully.</code></p>
+<h3 id="step-3-check-it-locally">Step 3 - Check it locally</h3>
+<p>Open <strong>Event Viewer → Applications and Services Logs → Microsoft → Windows → Sysmon → Operational</strong>. You should already see events (ID 1 = process create, ID 13 = registry value set, ...).</p>
+<h3 id="step-4-tell-the-wazuh-agent-to-read-that-log">Step 4 - Tell the Wazuh agent to read that log</h3>
+<p>Edit <code>C:\Program Files (x86)\ossec-agent\ossec.conf</code> (as Administrator) and add <strong>before</strong> <code>&lt;/ossec_config&gt;</code>:</p>
+<pre><code class="language-xml">&lt;localfile&gt;
+  &lt;location&gt;Microsoft-Windows-Sysmon/Operational&lt;/location&gt;
+  &lt;log_format&gt;eventchannel&lt;/log_format&gt;
+&lt;/localfile&gt;
+</code></pre>
+<h3 id="step-5-restart-the-agent">Step 5 - Restart the agent</h3>
+<pre><code class="language-powershell">Restart-Service -Name WazuhSvc
+</code></pre>
+<h3 id="step-6-confirm-the-agent-is-reading-the-channel">Step 6 - Confirm the agent is reading the channel</h3>
+<p>Look in <code>C:\Program Files (x86)\ossec-agent\ossec.log</code> for:
+<code>Analyzing event log: 'Microsoft-Windows-Sysmon/Operational'</code> - and no XML errors.</p>
+<h3 id="step-7-generate-an-event-and-look-in-the-dashboard">Step 7 - Generate an event and look in the dashboard</h3>
+<pre><code class="language-powershell">Start-Process notepad      # creates Sysmon Event ID 1 (process create)
+</code></pre>
+<p>Open <strong>Threat Hunting → Events</strong> for the agent. In this lab <strong>45 Sysmon-derived alerts</strong> appeared (rule IDs <strong>92031, 92205, 92066, 92021</strong>).</p>
+<h2 id="5-evidence-what-to-look-for">5. Evidence &amp; what to look for</h2>
+<p><img alt="Figure 2.1 - Sysmon installation in PowerShell" src="../images/task2_01_sysmon-install.png" /></p>
+<p><em>Figure 2.1 - Sysmon installation in PowerShell</em></p>
+<blockquote>
+<p>① <code>Sysmon service installed and started successfully.</code> - driver <code>SysmonDrv</code> and service <code>sysmon64</code> are running.</p>
+</blockquote>
+<p><img alt="Figure 2.2 - Local Event Viewer - Sysmon/Operational" src="../images/task2_02_event-viewer-sysmon.png" /></p>
+<p><em>Figure 2.2 - Local Event Viewer - Sysmon/Operational</em></p>
+<blockquote>
+<p>① Events with <strong>Source = Sysmon</strong>: Event ID <strong>13</strong> (registry value set), <strong>1</strong> (process create), <strong>22</strong> (DNS query), <strong>4/16</strong> (service/config state).</p>
+</blockquote>
+<p><img alt="Figure 2.3 - Agent log (ossec.log)" src="../images/task2_03_agent-log-sysmon-channel.png" /></p>
+<p><em>Figure 2.3 - Agent log (<code>ossec.log</code>)</em></p>
+<blockquote>
+<p>① The agent confirms it is <strong>analyzing</strong> <code>Microsoft-Windows-Sysmon/Operational</code>.</p>
+</blockquote>
+<p><img alt="Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts" src="../images/task2_04_dashboard-sysmon-alerts.png" /></p>
+<p><em>Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts</em></p>
+<blockquote>
+<p>① <strong>45 hits</strong> for the Windows agent; look at the <code>rule.id</code> column: 92031 <em>Discovery activity executed</em>, 92205 <em>PowerShell process created an executable file in Windows root folder</em>, 92066 <em>binary in a suspicious location launched by powershell.exe</em>, 92021 <em>Powershell was used to delete files or directories</em>.</p>
+</blockquote>
+<h2 id="6-reading-the-alerts">6. Reading the alerts</h2>
+<p>Wazuh's built-in Sysmon rules (92xxx family) map events to attacker behaviour. Alerts like <em>"Discovery activity executed"</em> or <em>"PowerShell … executable file in Windows root folder"</em> are exactly what an analyst would triage. Many of them fire on normal admin activity too - <strong>tuning</strong> is part of the job.</p>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No events in Event Viewer</td>
+<td>Sysmon not running: <code>Get-Service sysmon64</code>; reinstall with <code>-i</code>.</td>
+</tr>
+<tr>
+<td>Agent restarts but no Sysmon alerts</td>
+<td>Channel name typo - it must be exactly <code>Microsoft-Windows-Sysmon/Operational</code>.</td>
+</tr>
+<tr>
+<td>XML error in <code>ossec.log</code></td>
+<td>Unclosed tag in <code>ossec.conf</code> - re-check the <code>&lt;localfile&gt;</code> block.</td>
+</tr>
+<tr>
+<td>Config edit has no effect</td>
+<td>Editor not run as Administrator, or the agent service was not restarted.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-key-takeaways">8. Key takeaways</h2>
+<ul>
+<li>Sysmon + a good config = deep endpoint visibility for free.</li>
+<li>The Wazuh agent reads Windows logs through <strong><code>eventchannel</code></strong> <code>&lt;localfile&gt;</code> blocks.</li>
+<li>Always verify the whole chain: <em>local log → agent log → manager alert</em>.</li>
+</ul>
+<blockquote>
+<p><strong>Lab safety note:</strong> everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.</p>
+</blockquote>
+<hr />
+<p>⬅️ <a href="task-1-abuseipdb-integration.html">Previous: Task 1</a> · <a href="../README.html">🏠 Back to README</a> · <a href="task-3-powershell-monitoring.html">Next: Task 3</a> ➡️</p></article><script>var r=document.documentElement;try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light'}catch(e){}
+document.getElementById('t').onclick=function(){var v=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}}</script></body></html>

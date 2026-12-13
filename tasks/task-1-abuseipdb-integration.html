@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task 1 - Connect AbuseIPDB to Wazuh (IP reputation enrichment) · Wazuh SIEM Lab</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>:root{--bg:#0b1220;--card:#111a2e;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}.bar{position:sticky;top:0;display:flex;gap:16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar b{margin-right:auto}.bar a{text-decoration:none}.bar button{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer}
+article{max-width:880px;margin:auto;padding:20px 20px 70px}h1{font-size:32px;line-height:1.2}h2{margin-top:38px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;display:block;margin:14px 0 4px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
+blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+<article><h1 id="task-1-connect-abuseipdb-to-wazuh-ip-reputation-enrichment">Task 1 - Connect AbuseIPDB to Wazuh (IP reputation enrichment)</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Difficulty</strong></td>
+<td>Intermediate (needs a small script + <code>ossec.conf</code> edit)</td>
+</tr>
+<tr>
+<td><strong>Time needed</strong></td>
+<td>30-45 minutes</td>
+</tr>
+<tr>
+<td><strong>Runs on</strong></td>
+<td>Wazuh <strong>Manager</strong> (Ubuntu)</td>
+</tr>
+<tr>
+<td><strong>You will learn</strong></td>
+<td>Wazuh custom integrations, <code>integratord</code>, custom rules, threat-intel enrichment</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-goal">1. Goal</h2>
+<p>Whenever Wazuh raises an alert that contains a <strong>source IP</strong>, automatically ask <a href="https://www.abuseipdb.com/">AbuseIPDB</a> <em>"is this IP known to be malicious?"</em> and write the answer back into Wazuh as a <strong>new enriched alert</strong>.</p>
+<p><strong>Why it matters:</strong> a SOC analyst sees thousands of IPs. Instead of copy-pasting each one into a website, the SIEM does the lookup and shows the <em>abuse confidence score</em> next to the alert - this is a very common real SOC workflow.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<pre><code> sshd log line ──► Wazuh rule 5710 fires ──► integratord runs custom-abuseipdb
+ (failed login)    (non-existent user)        │
+                                              ▼
+                                  AbuseIPDB API  /api/v2/check
+                                              │
+                                              ▼
+              new alert: rule 100200  &quot;AbuseIPDB: &lt;IP&gt; checked, score N&quot;
+</code></pre>
+<h2 id="3-prerequisites">3. Prerequisites</h2>
+<ul>
+<li>A working Wazuh manager (single node is fine) and shell access with <code>sudo</code></li>
+<li>A free AbuseIPDB account (free plan has a daily request limit - check their pricing page)</li>
+<li>Python 3 on the Wazuh server (<code>python3 --version</code>)</li>
+<li>Basic comfort with <code>nano</code> and reading JSON</li>
+</ul>
+<h2 id="4-step-by-step">4. Step-by-step</h2>
+<h3 id="step-1-get-an-api-key">Step 1 - Get an API key</h3>
+<ol>
+<li>Sign up at <strong>abuseipdb.com</strong> and log in.</li>
+<li>Go to <strong>Account → API → Create Key</strong> and copy it.</li>
+<li>Treat the key like a password. <strong>Never commit it to GitHub.</strong> Use a placeholder (<code>&lt;YOUR_ABUSEIPDB_API_KEY&gt;</code>) in anything you publish.</li>
+</ol>
+<h3 id="step-2-create-the-integration-script">Step 2 - Create the integration script</h3>
+<pre><code class="language-bash">sudo nano /var/ossec/integrations/custom-abuseipdb
+</code></pre>
+<p>The script must:
+- read the alert JSON file that Wazuh passes as argument 1 and the API key as argument 2,
+- extract <code>data.srcip</code>,
+- <strong>skip private / loopback / reserved IPs</strong> (AbuseIPDB cannot score them),
+- call the AbuseIPDB v2 <code>/check</code> endpoint,
+- send the result back to Wazuh as a new event.</p>
+<p>A clean, commented reference implementation is in <a href="../configs/custom-abuseipdb"><code>configs/custom-abuseipdb</code></a> (written for this guide - adapt as needed).</p>
+<h3 id="step-3-set-permissions">Step 3 - Set permissions</h3>
+<pre><code class="language-bash">sudo chmod 750 /var/ossec/integrations/custom-abuseipdb
+sudo chown root:wazuh /var/ossec/integrations/custom-abuseipdb
+</code></pre>
+<p><em>Why:</em> <code>integratord</code> runs as the <code>wazuh</code> group; if the file is not executable by that group the integration silently fails.</p>
+<h3 id="step-4-add-the-integration-block-to-ossecconf">Step 4 - Add the integration block to <code>ossec.conf</code></h3>
+<pre><code class="language-bash">sudo nano /var/ossec/etc/ossec.conf
+</code></pre>
+<p>Add this <strong>inside</strong> <code>&lt;ossec_config&gt;</code> (before the closing tag):</p>
+<pre><code class="language-xml">&lt;integration&gt;
+  &lt;name&gt;custom-abuseipdb&lt;/name&gt;
+  &lt;api_key&gt;YOUR_ABUSEIPDB_API_KEY&lt;/api_key&gt;
+  &lt;rule_id&gt;5710&lt;/rule_id&gt;
+  &lt;alert_format&gt;json&lt;/alert_format&gt;
+&lt;/integration&gt;
+</code></pre>
+<ul>
+<li><code>name</code> <strong>must</strong> start with <code>custom-</code> and match the script file name.</li>
+<li><code>rule_id 5710</code> = <em>sshd: attempt to login using a non-existent user</em> - only alerts from this rule are sent to AbuseIPDB (saves your API quota).</li>
+</ul>
+<h3 id="step-5-add-the-custom-rule-that-displays-the-result">Step 5 - Add the custom rule that displays the result</h3>
+<p>The enrichment event needs a rule so it appears as an alert. Add to <code>/var/ossec/etc/rules/local_rules.xml</code> (reference rule in <a href="../configs/local_rules.xml"><code>configs/local_rules.xml</code></a>) - in this lab it is <strong>rule 100200</strong>.</p>
+<h3 id="step-6-validate-and-restart">Step 6 - Validate and restart</h3>
+<pre><code class="language-bash">sudo /var/ossec/bin/wazuh-analysisd -t          # config + rules syntax check
+sudo systemctl restart wazuh-manager
+sudo grep -i integrator /var/ossec/logs/ossec.log | tail -5
+</code></pre>
+<p><strong>Expected:</strong> <code>Enabling integration for: 'custom-abuseipdb'</code>.</p>
+<h3 id="step-7-trigger-a-test-event">Step 7 - Trigger a test event</h3>
+<p>Write a fake failed SSH login into the system log, using a <strong>real public IP</strong> (reserved ranges are skipped by the script):</p>
+<pre><code class="language-bash">logger -t sshd &quot;Failed password for invalid user testuser from &lt;PUBLIC_TEST_IP&gt; port 55443 ssh2&quot;
+sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-octets-of-the-IP&gt;&quot;
+</code></pre>
+<h2 id="5-evidence-what-to-look-for">5. Evidence &amp; what to look for</h2>
+<p><img alt="Figure 1.1 - Test trigger and alert enrichment (terminal)" src="../images/task1_01_test-trigger-and-enrichment.png" /></p>
+<p><em>Figure 1.1 - Test trigger and alert enrichment (terminal)</em></p>
+<blockquote>
+<p>① The fake failed-login (<code>logger</code>) command - the public IP is hidden in this published version.</p>
+<p>② The <strong>two alerts</strong> in <code>alerts.json</code>: rule <strong>5710</strong> (non-existent user) followed by the <strong>AbuseIPDB enrichment</strong> block with <code>abuse_confidence_score</code> 4, <code>country_code</code> PK, <code>usage_type</code> Fixed Line ISP.</p>
+<p>③ <code>integratord</code> log line confirming <strong><code>Enabling integration for: 'custom-abuseipdb'</code></strong>.</p>
+</blockquote>
+<p><img alt="Figure 1.2 - Wazuh dashboard - enriched alert" src="../images/task1_02_dashboard-rule-100200.png" /></p>
+<p><em>Figure 1.2 - Wazuh dashboard - enriched alert</em></p>
+<blockquote>
+<p>① Row with <strong>rule 100200</strong> - <em>AbuseIPDB: &lt;IP&gt; checked, score 4</em> (IP hidden).</p>
+<p>② Search filter used: <code>AbuseIPDB</code>.</p>
+</blockquote>
+<h2 id="6-how-to-read-the-result">6. How to read the result</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>abuse_confidence_score</code></td>
+<td>0-100. How confident AbuseIPDB is that the IP is abusive. <strong>4 = almost certainly clean / low risk.</strong> Analysts usually escalate at higher scores (e.g. ≥ 50-75).</td>
+</tr>
+<tr>
+<td><code>total_reports</code></td>
+<td>Number of abuse reports in the lookback window.</td>
+</tr>
+<tr>
+<td><code>country_code</code>, <code>isp</code>, <code>domain</code>, <code>usage_type</code></td>
+<td>Context about who owns the IP (here: a fixed-line ISP in Pakistan).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause / fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No <code>Enabling integration</code> line</td>
+<td>Typo in <code>ossec.conf</code> (run <code>wazuh-analysisd -t</code>), or manager not restarted.</td>
+</tr>
+<tr>
+<td>Integration enabled but no rule 100200</td>
+<td>Script not executable (<code>chmod 750</code>), wrong owner, or the custom rule is missing. Check <code>/var/ossec/logs/integrations.log</code>.</td>
+</tr>
+<tr>
+<td>Score never appears for private IPs</td>
+<td>Expected - private/loopback/reserved IPs are skipped on purpose.</td>
+</tr>
+<tr>
+<td>HTTP 429 from AbuseIPDB</td>
+<td>Daily free quota exhausted - narrow <code>&lt;rule_id&gt;</code> or wait.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-key-takeaways">8. Key takeaways</h2>
+<ul>
+<li>A SIEM becomes far more useful when alerts are <strong>enriched with threat intelligence</strong>.</li>
+<li>Custom integrations are just <em>script + <code>&lt;integration&gt;</code> block + a rule to show the output</em>.</li>
+<li>Always <strong>filter</strong> which rules trigger lookups (cost and noise control) and <strong>never publish API keys</strong>.</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>Security reminder:</strong> if an API key ever appears in a screenshot, document or commit, <strong>revoke it and generate a new one</strong>.</p>
+<p><strong>Lab safety note:</strong> everything here was done in an isolated lab on machines I own. Never run brute-force tools (Hydra) against systems you do not have written permission to test.</p>
+</blockquote>
+<hr />
+<p><a href="../README.html">🏠 Back to README</a> · <a href="task-2-sysmon-monitoring.html">Next: Task 2</a> ➡️</p></article><script>var r=document.documentElement;try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light'}catch(e){}
+document.getElementById('t').onclick=function(){var v=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}}</script></body></html>
