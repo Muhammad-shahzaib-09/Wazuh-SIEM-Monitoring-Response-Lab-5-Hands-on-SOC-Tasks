@@ -12,6 +12,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
 .sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+@media print{.bar,.sub{display:none}body{background:#fff;color:#000}
 hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div><div class="sub"><a href="task-1-abuseipdb-integration.html">Task 1</a><a href="task-2-sysmon-monitoring.html">Task 2</a><a href="task-3-powershell-monitoring.html" class="on">Task 3</a><a href="task-4-bruteforce-active-response.html">Task 4</a><a href="task-5-usb-detection.html">Task 5</a></div>
 <article><h1 id="task-3-monitor-windows-powershell-activity-script-block-logging">Task 3 - Monitor Windows PowerShell Activity (Script Block Logging)</h1>
 <table>
@@ -74,35 +75,35 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 </code></pre>
 <p>In the dashboard search for <code>4104</code> / look for <strong>rule 91816</strong> <em>(Powershell script querying system environment variables)</em>.</p>
 <h2 id="5-evidence-what-to-look-for">5. Evidence &amp; what to look for</h2>
-<p><img alt="Figure 3.1 - Group Policy - Script Block Logging" src="../images/task3_01_gpo-script-block-logging.png" /></p>
+<p><img alt="Figure 3.1 - Group Policy - Script Block Logging" src="../images/task3_01_gpo-script-block-logging.webp" /></p>
 <p><em>Figure 3.1 - Group Policy - Script Block Logging</em></p>
 <blockquote>
 <p>① The policy radio button is set to <strong>Enabled</strong>.</p>
 </blockquote>
-<p><img alt="Figure 3.2 - gpupdate /force" src="../images/task3_02_gpupdate.png" /></p>
+<p><img alt="Figure 3.2 - gpupdate /force" src="../images/task3_02_gpupdate.webp" /></p>
 <p><em>Figure 3.2 - <code>gpupdate /force</code></em></p>
 <blockquote>
 <p>① Computer <strong>and</strong> User policy updated successfully.</p>
 </blockquote>
-<p><img alt="Figure 3.3 - Test command in PowerShell" src="../images/task3_03_test-command.png" /></p>
+<p><img alt="Figure 3.3 - Test command in PowerShell" src="../images/task3_03_test-command.webp" /></p>
 <p><em>Figure 3.3 - Test command in PowerShell</em></p>
 <blockquote>
 <p>① The <code>Write-Host</code> test command (Windows username hidden).</p>
 <p>② Its output - proof the command ran.</p>
 </blockquote>
-<p><img alt="Figure 3.4 - Event Viewer - Event ID 4104" src="../images/task3_04_event-viewer-4104.png" /></p>
+<p><img alt="Figure 3.4 - Event Viewer - Event ID 4104" src="../images/task3_04_event-viewer-4104.webp" /></p>
 <p><em>Figure 3.4 - Event Viewer - Event ID 4104</em></p>
 <blockquote>
 <p>① <strong>Event ID 4104</strong> entries (<em>Execute a Remote Command</em> task category) in the PowerShell/Operational log.</p>
 <p>② Detail pane: <em>Event ID 4104 - Creating Scriptblock text</em> (the account name is hidden).</p>
 </blockquote>
-<p><img alt="Figure 3.5 - Agent configuration" src="../images/task3_05_agent-config-powershell.png" /></p>
+<p><img alt="Figure 3.5 - Agent configuration" src="../images/task3_05_agent-config-powershell.webp" /></p>
 <p><em>Figure 3.5 - Agent configuration</em></p>
 <blockquote>
 <p>① The Sysmon <code>&lt;localfile&gt;</code> block from Task 2.</p>
 <p>② The new <strong>PowerShell</strong> <code>&lt;localfile&gt;</code> block - both use <code>eventchannel</code>.</p>
 </blockquote>
-<p><img alt="Figure 3.6 - Wazuh dashboard" src="../images/task3_06_dashboard-powershell-alerts.png" /></p>
+<p><img alt="Figure 3.6 - Wazuh dashboard" src="../images/task3_06_dashboard-powershell-alerts.webp" /></p>
 <p><em>Figure 3.6 - Wazuh dashboard</em></p>
 <blockquote>
 <p>① <strong>Rule 91816</strong> - <em>Powershell script querying system environment variables</em> (level 4) among the agent's events.</p>

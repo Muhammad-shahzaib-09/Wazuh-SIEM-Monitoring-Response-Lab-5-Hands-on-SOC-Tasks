@@ -12,6 +12,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
 .sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+@media print{.bar,.sub{display:none}body{background:#fff;color:#000}
 hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div><div class="sub"><a href="task-1-abuseipdb-integration.html">Task 1</a><a href="task-2-sysmon-monitoring.html">Task 2</a><a href="task-3-powershell-monitoring.html">Task 3</a><a href="task-4-bruteforce-active-response.html">Task 4</a><a href="task-5-usb-detection.html" class="on">Task 5</a></div>
 <article><h1 id="task-5-usb-device-detection-on-windows-and-linux">Task 5 - USB Device Detection on Windows and Linux</h1>
 <table>
@@ -60,19 +61,19 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 <p><strong>Event Viewer → Windows Logs → Security</strong> → <strong>Event ID 6416</strong> <em>"A new external device was recognized by the system."</em></p>
 <h3 id="step-3-check-wazuh">Step 3 - Check Wazuh</h3>
 <p>In the agent's events look for <strong>rule 60227</strong> <em>(A new external device was recognized by the system, level 8)</em>.</p>
-<p><img alt="Figure 5.1 - Enable PnP auditing" src="../images/task5_01_enable-pnp-auditing.png" /></p>
+<p><img alt="Figure 5.1 - Enable PnP auditing" src="../images/task5_01_enable-pnp-auditing.webp" /></p>
 <p><em>Figure 5.1 - Enable PnP auditing</em></p>
 <blockquote>
 <p>① The <code>auditpol</code> command.</p>
 <p>② Success message.</p>
 </blockquote>
-<p><img alt="Figure 5.2 - Event Viewer - Event ID 6416" src="../images/task5_02_event-viewer-6416.png" /></p>
+<p><img alt="Figure 5.2 - Event Viewer - Event ID 6416" src="../images/task5_02_event-viewer-6416.webp" /></p>
 <p><em>Figure 5.2 - Event Viewer - Event ID 6416</em></p>
 <blockquote>
 <p>① Rows with <strong>Event ID 6416</strong> - <em>Plug and Play Events</em>.</p>
 <p>② Detail pane: the <strong>Device Name</strong> of the USB drive (hidden in this version).</p>
 </blockquote>
-<p><img alt="Figure 5.3 - Wazuh dashboard - rule 60227" src="../images/task5_03_dashboard-rule-60227.png" /></p>
+<p><img alt="Figure 5.3 - Wazuh dashboard - rule 60227" src="../images/task5_03_dashboard-rule-60227.webp" /></p>
 <p><em>Figure 5.3 - Wazuh dashboard - rule 60227</em></p>
 <blockquote>
 <p>① Eight <strong>rule 60227</strong> (level 8) alerts - one per recognised device event.</p>
@@ -85,7 +86,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 sudo systemctl enable --now wazuh-agent
 </code></pre>
 <p>It appears in the dashboard as agent <strong>kali (ID 004)</strong>.</p>
-<p><img alt="Figure 5.4 - Agents list" src="../images/task5_04_linux-agent-registered.png" /></p>
+<p><img alt="Figure 5.4 - Agents list" src="../images/task5_04_linux-agent-registered.webp" /></p>
 <p><em>Figure 5.4 - Agents list</em></p>
 <blockquote>
 <p>① Agent <strong>kali (004)</strong> registered. Right after registration it shows <em>never connected</em> until the agent service starts and connects - the alerts in Figure 5.6 prove it did.</p>
@@ -94,14 +95,14 @@ sudo systemctl enable --now wazuh-agent
 <h3 id="step-5-plug-unplug-a-usb-device-and-confirm-at-kernel-level">Step 5 - Plug / unplug a USB device and confirm at kernel level</h3>
 <pre><code class="language-bash">sudo journalctl -k | grep -i usb
 </code></pre>
-<p><img alt="Figure 5.5 - Kernel log" src="../images/task5_05_linux-kernel-log.png" /></p>
+<p><img alt="Figure 5.5 - Kernel log" src="../images/task5_05_linux-kernel-log.webp" /></p>
 <p><em>Figure 5.5 - Kernel log</em></p>
 <blockquote>
 <p>① The kernel logs the USB event (<code>usb 1-2: USB disconnect</code>).</p>
 </blockquote>
 <h3 id="step-6-check-wazuh">Step 6 - Check Wazuh</h3>
 <p>Select the <code>kali</code> agent and search <code>usb</code>.</p>
-<p><img alt="Figure 5.6 - Dashboard - Linux USB alerts" src="../images/task5_06_dashboard-usb-rules-81101-81102.png" /></p>
+<p><img alt="Figure 5.6 - Dashboard - Linux USB alerts" src="../images/task5_06_dashboard-usb-rules-81101-81102.webp" /></p>
 <p><em>Figure 5.6 - Dashboard - Linux USB alerts</em></p>
 <blockquote>
 <p>① Rules <strong>81101</strong> <em>Attached USB Storage</em> and <strong>81102</strong> <em>USB device disconnected</em> (level 3).</p>

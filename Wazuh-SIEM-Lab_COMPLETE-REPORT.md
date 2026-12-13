@@ -130,7 +130,7 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i "<first-octets-of-t
 
 ## 5. Evidence & what to look for
 
-![Figure 1.1 - Test trigger and alert enrichment (terminal)](images/task1_01_test-trigger-and-enrichment.png)
+![Figure 1.1 - Test trigger and alert enrichment (terminal)](images/task1_01_test-trigger-and-enrichment.webp)
 
 *Figure 1.1 - Test trigger and alert enrichment (terminal)*
 
@@ -140,7 +140,7 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i "<first-octets-of-t
 >
 > ③ `integratord` log line confirming **`Enabling integration for: 'custom-abuseipdb'`**.
 
-![Figure 1.2 - Wazuh dashboard - enriched alert](images/task1_02_dashboard-rule-100200.png)
+![Figure 1.2 - Wazuh dashboard - enriched alert](images/task1_02_dashboard-rule-100200.webp)
 
 *Figure 1.2 - Wazuh dashboard - enriched alert*
 
@@ -240,25 +240,25 @@ Open **Threat Hunting → Events** for the agent. In this lab **45 Sysmon-derive
 
 ## 5. Evidence & what to look for
 
-![Figure 2.1 - Sysmon installation in PowerShell](images/task2_01_sysmon-install.png)
+![Figure 2.1 - Sysmon installation in PowerShell](images/task2_01_sysmon-install.webp)
 
 *Figure 2.1 - Sysmon installation in PowerShell*
 
 > ① `Sysmon service installed and started successfully.` - driver `SysmonDrv` and service `sysmon64` are running.
 
-![Figure 2.2 - Local Event Viewer - Sysmon/Operational](images/task2_02_event-viewer-sysmon.png)
+![Figure 2.2 - Local Event Viewer - Sysmon/Operational](images/task2_02_event-viewer-sysmon.webp)
 
 *Figure 2.2 - Local Event Viewer - Sysmon/Operational*
 
 > ① Events with **Source = Sysmon**: Event ID **13** (registry value set), **1** (process create), **22** (DNS query), **4/16** (service/config state).
 
-![Figure 2.3 - Agent log (`ossec.log`)](images/task2_03_agent-log-sysmon-channel.png)
+![Figure 2.3 - Agent log (`ossec.log`)](images/task2_03_agent-log-sysmon-channel.webp)
 
 *Figure 2.3 - Agent log (`ossec.log`)*
 
 > ① The agent confirms it is **analyzing** `Microsoft-Windows-Sysmon/Operational`.
 
-![Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts](images/task2_04_dashboard-sysmon-alerts.png)
+![Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts](images/task2_04_dashboard-sysmon-alerts.webp)
 
 *Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts*
 
@@ -340,19 +340,19 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 
 ## 5. Evidence & what to look for
 
-![Figure 3.1 - Group Policy - Script Block Logging](images/task3_01_gpo-script-block-logging.png)
+![Figure 3.1 - Group Policy - Script Block Logging](images/task3_01_gpo-script-block-logging.webp)
 
 *Figure 3.1 - Group Policy - Script Block Logging*
 
 > ① The policy radio button is set to **Enabled**.
 
-![Figure 3.2 - `gpupdate /force`](images/task3_02_gpupdate.png)
+![Figure 3.2 - `gpupdate /force`](images/task3_02_gpupdate.webp)
 
 *Figure 3.2 - `gpupdate /force`*
 
 > ① Computer **and** User policy updated successfully.
 
-![Figure 3.3 - Test command in PowerShell](images/task3_03_test-command.png)
+![Figure 3.3 - Test command in PowerShell](images/task3_03_test-command.webp)
 
 *Figure 3.3 - Test command in PowerShell*
 
@@ -360,7 +360,7 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 >
 > ② Its output - proof the command ran.
 
-![Figure 3.4 - Event Viewer - Event ID 4104](images/task3_04_event-viewer-4104.png)
+![Figure 3.4 - Event Viewer - Event ID 4104](images/task3_04_event-viewer-4104.webp)
 
 *Figure 3.4 - Event Viewer - Event ID 4104*
 
@@ -368,7 +368,7 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 >
 > ② Detail pane: *Event ID 4104 - Creating Scriptblock text* (the account name is hidden).
 
-![Figure 3.5 - Agent configuration](images/task3_05_agent-config-powershell.png)
+![Figure 3.5 - Agent configuration](images/task3_05_agent-config-powershell.webp)
 
 *Figure 3.5 - Agent configuration*
 
@@ -376,7 +376,7 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 >
 > ② The new **PowerShell** `<localfile>` block - both use `eventchannel`.
 
-![Figure 3.6 - Wazuh dashboard](images/task3_06_dashboard-powershell-alerts.png)
+![Figure 3.6 - Wazuh dashboard](images/task3_06_dashboard-powershell-alerts.webp)
 
 *Figure 3.6 - Wazuh dashboard*
 
@@ -464,13 +464,13 @@ sudo tail -f /var/ossec/logs/active-responses.log
 
 ### Evidence - SSH
 
-![Figure 4.1 - Active-response block in ossec.conf](images/task4_01_active-response-config.png)
+![Figure 4.1 - Active-response block in ossec.conf](images/task4_01_active-response-config.webp)
 
 *Figure 4.1 - Active-response block in ossec.conf*
 
 > ① The `<active-response>` block for rules `5712,5763` with a 180-second timeout. *(The AbuseIPDB API key above it from Task 1 is hidden.)*
 
-![Figure 4.2 - Hydra against SSH](images/task4_02_hydra-ssh.png)
+![Figure 4.2 - Hydra against SSH](images/task4_02_hydra-ssh.webp)
 
 *Figure 4.2 - Hydra against SSH*
 
@@ -478,7 +478,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 >
 > ② Result: `0 valid password found` - the attack failed, but it was **detected**.
 
-![Figure 4.3 - Alert and active-response log](images/task4_03_ssh-alert-and-active-response-log.png)
+![Figure 4.3 - Alert and active-response log](images/task4_03_ssh-alert-and-active-response-log.webp)
 
 *Figure 4.3 - Alert and active-response log*
 
@@ -486,7 +486,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 >
 > ② *Host Blocked by firewall-drop Active Response* entry (followed later by the unblock).
 
-![Figure 4.4 - Dashboard - rule 5712](images/task4_04_dashboard-rule-5712.png)
+![Figure 4.4 - Dashboard - rule 5712](images/task4_04_dashboard-rule-5712.webp)
 
 *Figure 4.4 - Dashboard - rule 5712*
 
@@ -494,7 +494,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 >
 > ② Search filter `rule.id: 5712`.
 
-![Figure 4.5 - Dashboard - active response events](images/task4_05_dashboard-active-response-ssh.png)
+![Figure 4.5 - Dashboard - active response events](images/task4_05_dashboard-active-response-ssh.webp)
 
 *Figure 4.5 - Dashboard - active response events*
 
@@ -506,7 +506,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 ### Step 6 - Enable Remote Desktop on the Windows endpoint
 **Settings → System → Remote Desktop → On** (port 3389; leaving *Network Level Authentication* enabled is recommended).
 
-![Figure 4.6 - Remote Desktop enabled](images/task4_06_rdp-enabled.png)
+![Figure 4.6 - Remote Desktop enabled](images/task4_06_rdp-enabled.webp)
 
 *Figure 4.6 - Remote Desktop enabled*
 
@@ -521,7 +521,7 @@ hydra -l fakeuser -P small.txt rdp://<WINDOWS_AGENT_IP>
 ```
 Hydra warns that RDP dislikes many parallel connections (use `-t 1`-`4`) and that its RDP module is experimental - expected.
 
-![Figure 4.7 - Hydra against RDP](images/task4_07_hydra-rdp.png)
+![Figure 4.7 - Hydra against RDP](images/task4_07_hydra-rdp.webp)
 
 *Figure 4.7 - Hydra against RDP*
 
@@ -541,7 +541,7 @@ Hydra warns that RDP dislikes many parallel connections (use `-t 1`-`4`) and tha
 ```
 `win_route-null` adds a **null route** on the Windows machine so traffic to/from the attacker IP is dropped. Restart the manager again, then **re-run Hydra**.
 
-![Figure 4.8 - Dashboard - RDP brute-force detection](images/task4_08_dashboard-rule-60204.png)
+![Figure 4.8 - Dashboard - RDP brute-force detection](images/task4_08_dashboard-rule-60204.webp)
 
 *Figure 4.8 - Dashboard - RDP brute-force detection*
 
@@ -549,7 +549,7 @@ Hydra warns that RDP dislikes many parallel connections (use `-t 1`-`4`) and tha
 >
 > ② Rule **60204** - *Multiple Windows Logon Failures* (level 10): the brute-force detection.
 
-![Figure 4.9 - Dashboard - RDP active response](images/task4_09_dashboard-route-null-block.png)
+![Figure 4.9 - Dashboard - RDP active response](images/task4_09_dashboard-route-null-block.webp)
 
 *Figure 4.9 - Dashboard - RDP active response*
 
@@ -611,7 +611,7 @@ auditpol /set /subcategory:"Plug and Play Events" /success:enable
 ### Step 3 - Check Wazuh
 In the agent's events look for **rule 60227** *(A new external device was recognized by the system, level 8)*.
 
-![Figure 5.1 - Enable PnP auditing](images/task5_01_enable-pnp-auditing.png)
+![Figure 5.1 - Enable PnP auditing](images/task5_01_enable-pnp-auditing.webp)
 
 *Figure 5.1 - Enable PnP auditing*
 
@@ -619,7 +619,7 @@ In the agent's events look for **rule 60227** *(A new external device was recogn
 >
 > ② Success message.
 
-![Figure 5.2 - Event Viewer - Event ID 6416](images/task5_02_event-viewer-6416.png)
+![Figure 5.2 - Event Viewer - Event ID 6416](images/task5_02_event-viewer-6416.webp)
 
 *Figure 5.2 - Event Viewer - Event ID 6416*
 
@@ -627,7 +627,7 @@ In the agent's events look for **rule 60227** *(A new external device was recogn
 >
 > ② Detail pane: the **Device Name** of the USB drive (hidden in this version).
 
-![Figure 5.3 - Wazuh dashboard - rule 60227](images/task5_03_dashboard-rule-60227.png)
+![Figure 5.3 - Wazuh dashboard - rule 60227](images/task5_03_dashboard-rule-60227.webp)
 
 *Figure 5.3 - Wazuh dashboard - rule 60227*
 
@@ -646,7 +646,7 @@ sudo systemctl enable --now wazuh-agent
 ```
 It appears in the dashboard as agent **kali (ID 004)**.
 
-![Figure 5.4 - Agents list](images/task5_04_linux-agent-registered.png)
+![Figure 5.4 - Agents list](images/task5_04_linux-agent-registered.webp)
 
 *Figure 5.4 - Agents list*
 
@@ -659,7 +659,7 @@ It appears in the dashboard as agent **kali (ID 004)**.
 ```bash
 sudo journalctl -k | grep -i usb
 ```
-![Figure 5.5 - Kernel log](images/task5_05_linux-kernel-log.png)
+![Figure 5.5 - Kernel log](images/task5_05_linux-kernel-log.webp)
 
 *Figure 5.5 - Kernel log*
 
@@ -669,7 +669,7 @@ sudo journalctl -k | grep -i usb
 ### Step 6 - Check Wazuh
 Select the `kali` agent and search `usb`.
 
-![Figure 5.6 - Dashboard - Linux USB alerts](images/task5_06_dashboard-usb-rules-81101-81102.png)
+![Figure 5.6 - Dashboard - Linux USB alerts](images/task5_06_dashboard-usb-rules-81101-81102.webp)
 
 *Figure 5.6 - Dashboard - Linux USB alerts*
 

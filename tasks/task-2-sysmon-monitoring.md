@@ -61,25 +61,25 @@ Open **Threat Hunting → Events** for the agent. In this lab **45 Sysmon-derive
 
 ## 5. Evidence & what to look for
 
-![Figure 2.1 - Sysmon installation in PowerShell](../images/task2_01_sysmon-install.png)
+![Figure 2.1 - Sysmon installation in PowerShell](../images/task2_01_sysmon-install.webp)
 
 *Figure 2.1 - Sysmon installation in PowerShell*
 
 > ① `Sysmon service installed and started successfully.` - driver `SysmonDrv` and service `sysmon64` are running.
 
-![Figure 2.2 - Local Event Viewer - Sysmon/Operational](../images/task2_02_event-viewer-sysmon.png)
+![Figure 2.2 - Local Event Viewer - Sysmon/Operational](../images/task2_02_event-viewer-sysmon.webp)
 
 *Figure 2.2 - Local Event Viewer - Sysmon/Operational*
 
 > ① Events with **Source = Sysmon**: Event ID **13** (registry value set), **1** (process create), **22** (DNS query), **4/16** (service/config state).
 
-![Figure 2.3 - Agent log (`ossec.log`)](../images/task2_03_agent-log-sysmon-channel.png)
+![Figure 2.3 - Agent log (`ossec.log`)](../images/task2_03_agent-log-sysmon-channel.webp)
 
 *Figure 2.3 - Agent log (`ossec.log`)*
 
 > ① The agent confirms it is **analyzing** `Microsoft-Windows-Sysmon/Operational`.
 
-![Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts](../images/task2_04_dashboard-sysmon-alerts.png)
+![Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts](../images/task2_04_dashboard-sysmon-alerts.webp)
 
 *Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts*
 

@@ -12,6 +12,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
 .sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+@media print{.bar,.sub{display:none}body{background:#fff;color:#000}
 hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div><div class="sub"><a href="task-1-abuseipdb-integration.html" class="on">Task 1</a><a href="task-2-sysmon-monitoring.html">Task 2</a><a href="task-3-powershell-monitoring.html">Task 3</a><a href="task-4-bruteforce-active-response.html">Task 4</a><a href="task-5-usb-detection.html">Task 5</a></div>
 <article><h1 id="task-1-connect-abuseipdb-to-wazuh-ip-reputation-enrichment">Task 1 - Connect AbuseIPDB to Wazuh (IP reputation enrichment)</h1>
 <table>
@@ -103,14 +104,14 @@ sudo grep -i integrator /var/ossec/logs/ossec.log | tail -5
 sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-octets-of-the-IP&gt;&quot;
 </code></pre>
 <h2 id="5-evidence-what-to-look-for">5. Evidence &amp; what to look for</h2>
-<p><img alt="Figure 1.1 - Test trigger and alert enrichment (terminal)" src="../images/task1_01_test-trigger-and-enrichment.png" /></p>
+<p><img alt="Figure 1.1 - Test trigger and alert enrichment (terminal)" src="../images/task1_01_test-trigger-and-enrichment.webp" /></p>
 <p><em>Figure 1.1 - Test trigger and alert enrichment (terminal)</em></p>
 <blockquote>
 <p>① The fake failed-login (<code>logger</code>) command - the public IP is hidden in this published version.</p>
 <p>② The <strong>two alerts</strong> in <code>alerts.json</code>: rule <strong>5710</strong> (non-existent user) followed by the <strong>AbuseIPDB enrichment</strong> block with <code>abuse_confidence_score</code> 4, <code>country_code</code> PK, <code>usage_type</code> Fixed Line ISP.</p>
 <p>③ <code>integratord</code> log line confirming <strong><code>Enabling integration for: 'custom-abuseipdb'</code></strong>.</p>
 </blockquote>
-<p><img alt="Figure 1.2 - Wazuh dashboard - enriched alert" src="../images/task1_02_dashboard-rule-100200.png" /></p>
+<p><img alt="Figure 1.2 - Wazuh dashboard - enriched alert" src="../images/task1_02_dashboard-rule-100200.webp" /></p>
 <p><em>Figure 1.2 - Wazuh dashboard - enriched alert</em></p>
 <blockquote>
 <p>① Row with <strong>rule 100200</strong> - <em>AbuseIPDB: &lt;IP&gt; checked, score 4</em> (IP hidden).</p>

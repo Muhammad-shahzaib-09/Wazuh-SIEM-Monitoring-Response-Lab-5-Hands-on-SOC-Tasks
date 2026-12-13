@@ -12,6 +12,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
 .sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+@media print{.bar,.sub{display:none}body{background:#fff;color:#000}
 hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="index.html">← Home</a><a href="index.html#tasks">Tasks</a><button id="t">🌓</button></div>
 <article><div class="title">
 
@@ -165,14 +166,14 @@ sudo grep -i integrator /var/ossec/logs/ossec.log | tail -5
 sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-octets-of-the-IP&gt;&quot;
 </code></pre>
 <h2 id="5-evidence-what-to-look-for">5. Evidence &amp; what to look for</h2>
-<p><img alt="Figure 1.1 - Test trigger and alert enrichment (terminal)" src="images/task1_01_test-trigger-and-enrichment.png" /></p>
+<p><img alt="Figure 1.1 - Test trigger and alert enrichment (terminal)" src="images/task1_01_test-trigger-and-enrichment.webp" /></p>
 <p><em>Figure 1.1 - Test trigger and alert enrichment (terminal)</em></p>
 <blockquote>
 <p>① The fake failed-login (<code>logger</code>) command - the public IP is hidden in this published version.</p>
 <p>② The <strong>two alerts</strong> in <code>alerts.json</code>: rule <strong>5710</strong> (non-existent user) followed by the <strong>AbuseIPDB enrichment</strong> block with <code>abuse_confidence_score</code> 4, <code>country_code</code> PK, <code>usage_type</code> Fixed Line ISP.</p>
 <p>③ <code>integratord</code> log line confirming <strong><code>Enabling integration for: 'custom-abuseipdb'</code></strong>.</p>
 </blockquote>
-<p><img alt="Figure 1.2 - Wazuh dashboard - enriched alert" src="images/task1_02_dashboard-rule-100200.png" /></p>
+<p><img alt="Figure 1.2 - Wazuh dashboard - enriched alert" src="images/task1_02_dashboard-rule-100200.webp" /></p>
 <p><em>Figure 1.2 - Wazuh dashboard - enriched alert</em></p>
 <blockquote>
 <p>① Row with <strong>rule 100200</strong> - <em>AbuseIPDB: &lt;IP&gt; checked, score 4</em> (IP hidden).</p>
@@ -304,22 +305,22 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-oct
 </code></pre>
 <p>Open <strong>Threat Hunting → Events</strong> for the agent. In this lab <strong>45 Sysmon-derived alerts</strong> appeared (rule IDs <strong>92031, 92205, 92066, 92021</strong>).</p>
 <h2 id="5-evidence-what-to-look-for_1">5. Evidence &amp; what to look for</h2>
-<p><img alt="Figure 2.1 - Sysmon installation in PowerShell" src="images/task2_01_sysmon-install.png" /></p>
+<p><img alt="Figure 2.1 - Sysmon installation in PowerShell" src="images/task2_01_sysmon-install.webp" /></p>
 <p><em>Figure 2.1 - Sysmon installation in PowerShell</em></p>
 <blockquote>
 <p>① <code>Sysmon service installed and started successfully.</code> - driver <code>SysmonDrv</code> and service <code>sysmon64</code> are running.</p>
 </blockquote>
-<p><img alt="Figure 2.2 - Local Event Viewer - Sysmon/Operational" src="images/task2_02_event-viewer-sysmon.png" /></p>
+<p><img alt="Figure 2.2 - Local Event Viewer - Sysmon/Operational" src="images/task2_02_event-viewer-sysmon.webp" /></p>
 <p><em>Figure 2.2 - Local Event Viewer - Sysmon/Operational</em></p>
 <blockquote>
 <p>① Events with <strong>Source = Sysmon</strong>: Event ID <strong>13</strong> (registry value set), <strong>1</strong> (process create), <strong>22</strong> (DNS query), <strong>4/16</strong> (service/config state).</p>
 </blockquote>
-<p><img alt="Figure 2.3 - Agent log (ossec.log)" src="images/task2_03_agent-log-sysmon-channel.png" /></p>
+<p><img alt="Figure 2.3 - Agent log (ossec.log)" src="images/task2_03_agent-log-sysmon-channel.webp" /></p>
 <p><em>Figure 2.3 - Agent log (<code>ossec.log</code>)</em></p>
 <blockquote>
 <p>① The agent confirms it is <strong>analyzing</strong> <code>Microsoft-Windows-Sysmon/Operational</code>.</p>
 </blockquote>
-<p><img alt="Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts" src="images/task2_04_dashboard-sysmon-alerts.png" /></p>
+<p><img alt="Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts" src="images/task2_04_dashboard-sysmon-alerts.webp" /></p>
 <p><em>Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts</em></p>
 <blockquote>
 <p>① <strong>45 hits</strong> for the Windows agent; look at the <code>rule.id</code> column: 92031 <em>Discovery activity executed</em>, 92205 <em>PowerShell process created an executable file in Windows root folder</em>, 92066 <em>binary in a suspicious location launched by powershell.exe</em>, 92021 <em>Powershell was used to delete files or directories</em>.</p>
@@ -421,35 +422,35 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i &quot;&lt;first-oct
 </code></pre>
 <p>In the dashboard search for <code>4104</code> / look for <strong>rule 91816</strong> <em>(Powershell script querying system environment variables)</em>.</p>
 <h2 id="5-evidence-what-to-look-for_2">5. Evidence &amp; what to look for</h2>
-<p><img alt="Figure 3.1 - Group Policy - Script Block Logging" src="images/task3_01_gpo-script-block-logging.png" /></p>
+<p><img alt="Figure 3.1 - Group Policy - Script Block Logging" src="images/task3_01_gpo-script-block-logging.webp" /></p>
 <p><em>Figure 3.1 - Group Policy - Script Block Logging</em></p>
 <blockquote>
 <p>① The policy radio button is set to <strong>Enabled</strong>.</p>
 </blockquote>
-<p><img alt="Figure 3.2 - gpupdate /force" src="images/task3_02_gpupdate.png" /></p>
+<p><img alt="Figure 3.2 - gpupdate /force" src="images/task3_02_gpupdate.webp" /></p>
 <p><em>Figure 3.2 - <code>gpupdate /force</code></em></p>
 <blockquote>
 <p>① Computer <strong>and</strong> User policy updated successfully.</p>
 </blockquote>
-<p><img alt="Figure 3.3 - Test command in PowerShell" src="images/task3_03_test-command.png" /></p>
+<p><img alt="Figure 3.3 - Test command in PowerShell" src="images/task3_03_test-command.webp" /></p>
 <p><em>Figure 3.3 - Test command in PowerShell</em></p>
 <blockquote>
 <p>① The <code>Write-Host</code> test command (Windows username hidden).</p>
 <p>② Its output - proof the command ran.</p>
 </blockquote>
-<p><img alt="Figure 3.4 - Event Viewer - Event ID 4104" src="images/task3_04_event-viewer-4104.png" /></p>
+<p><img alt="Figure 3.4 - Event Viewer - Event ID 4104" src="images/task3_04_event-viewer-4104.webp" /></p>
 <p><em>Figure 3.4 - Event Viewer - Event ID 4104</em></p>
 <blockquote>
 <p>① <strong>Event ID 4104</strong> entries (<em>Execute a Remote Command</em> task category) in the PowerShell/Operational log.</p>
 <p>② Detail pane: <em>Event ID 4104 - Creating Scriptblock text</em> (the account name is hidden).</p>
 </blockquote>
-<p><img alt="Figure 3.5 - Agent configuration" src="images/task3_05_agent-config-powershell.png" /></p>
+<p><img alt="Figure 3.5 - Agent configuration" src="images/task3_05_agent-config-powershell.webp" /></p>
 <p><em>Figure 3.5 - Agent configuration</em></p>
 <blockquote>
 <p>① The Sysmon <code>&lt;localfile&gt;</code> block from Task 2.</p>
 <p>② The new <strong>PowerShell</strong> <code>&lt;localfile&gt;</code> block - both use <code>eventchannel</code>.</p>
 </blockquote>
-<p><img alt="Figure 3.6 - Wazuh dashboard" src="images/task3_06_dashboard-powershell-alerts.png" /></p>
+<p><img alt="Figure 3.6 - Wazuh dashboard" src="images/task3_06_dashboard-powershell-alerts.webp" /></p>
 <p><em>Figure 3.6 - Wazuh dashboard</em></p>
 <blockquote>
 <p>① <strong>Rule 91816</strong> - <em>Powershell script querying system environment variables</em> (level 4) among the agent's events.</p>
@@ -556,30 +557,30 @@ sudo tail -f /var/ossec/logs/active-responses.log
 </code></pre>
 <p><strong>Expected:</strong> rule <strong>5712</strong> (level 10), then <code>firewall-drop add</code>, and exactly 180 s later <code>firewall-drop delete</code>.</p>
 <h3 id="evidence-ssh">Evidence - SSH</h3>
-<p><img alt="Figure 4.1 - Active-response block in ossec.conf" src="images/task4_01_active-response-config.png" /></p>
+<p><img alt="Figure 4.1 - Active-response block in ossec.conf" src="images/task4_01_active-response-config.webp" /></p>
 <p><em>Figure 4.1 - Active-response block in ossec.conf</em></p>
 <blockquote>
 <p>① The <code>&lt;active-response&gt;</code> block for rules <code>5712,5763</code> with a 180-second timeout. <em>(The AbuseIPDB API key above it from Task 1 is hidden.)</em></p>
 </blockquote>
-<p><img alt="Figure 4.2 - Hydra against SSH" src="images/task4_02_hydra-ssh.png" /></p>
+<p><img alt="Figure 4.2 - Hydra against SSH" src="images/task4_02_hydra-ssh.webp" /></p>
 <p><em>Figure 4.2 - Hydra against SSH</em></p>
 <blockquote>
 <p>① The Hydra command (8 passwords, 4 parallel tasks).</p>
 <p>② Result: <code>0 valid password found</code> - the attack failed, but it was <strong>detected</strong>.</p>
 </blockquote>
-<p><img alt="Figure 4.3 - Alert and active-response log" src="images/task4_03_ssh-alert-and-active-response-log.png" /></p>
+<p><img alt="Figure 4.3 - Alert and active-response log" src="images/task4_03_ssh-alert-and-active-response-log.webp" /></p>
 <p><em>Figure 4.3 - Alert and active-response log</em></p>
 <blockquote>
 <p>① Rule <strong>5712</strong> in <code>alerts.json</code>.</p>
 <p>② <em>Host Blocked by firewall-drop Active Response</em> entry (followed later by the unblock).</p>
 </blockquote>
-<p><img alt="Figure 4.4 - Dashboard - rule 5712" src="images/task4_04_dashboard-rule-5712.png" /></p>
+<p><img alt="Figure 4.4 - Dashboard - rule 5712" src="images/task4_04_dashboard-rule-5712.webp" /></p>
 <p><em>Figure 4.4 - Dashboard - rule 5712</em></p>
 <blockquote>
 <p>① The <strong>level 10</strong> alert <em>sshd: brute force trying to get access to the system. Non existent user.</em></p>
 <p>② Search filter <code>rule.id: 5712</code>.</p>
 </blockquote>
-<p><img alt="Figure 4.5 - Dashboard - active response events" src="images/task4_05_dashboard-active-response-ssh.png" /></p>
+<p><img alt="Figure 4.5 - Dashboard - active response events" src="images/task4_05_dashboard-active-response-ssh.webp" /></p>
 <p><em>Figure 4.5 - Dashboard - active response events</em></p>
 <blockquote>
 <p>① Rule <strong>651</strong> <em>Host Blocked by firewall-drop</em> and rule <strong>652</strong> <em>Host Unblocked</em> - the block and the automatic release.</p>
@@ -587,7 +588,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 <h2 id="5-part-b-rdp-brute-force">5. Part B - RDP brute-force</h2>
 <h3 id="step-6-enable-remote-desktop-on-the-windows-endpoint">Step 6 - Enable Remote Desktop on the Windows endpoint</h3>
 <p><strong>Settings → System → Remote Desktop → On</strong> (port 3389; leaving <em>Network Level Authentication</em> enabled is recommended).</p>
-<p><img alt="Figure 4.6 - Remote Desktop enabled" src="images/task4_06_rdp-enabled.png" /></p>
+<p><img alt="Figure 4.6 - Remote Desktop enabled" src="images/task4_06_rdp-enabled.webp" /></p>
 <p><em>Figure 4.6 - Remote Desktop enabled</em></p>
 <blockquote>
 <p>① Remote Desktop switched <strong>On</strong>.</p>
@@ -597,7 +598,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 <pre><code class="language-bash">hydra -l fakeuser -P small.txt rdp://&lt;WINDOWS_AGENT_IP&gt;
 </code></pre>
 <p>Hydra warns that RDP dislikes many parallel connections (use <code>-t 1</code>-<code>4</code>) and that its RDP module is experimental - expected.</p>
-<p><img alt="Figure 4.7 - Hydra against RDP" src="images/task4_07_hydra-rdp.png" /></p>
+<p><img alt="Figure 4.7 - Hydra against RDP" src="images/task4_07_hydra-rdp.webp" /></p>
 <p><em>Figure 4.7 - Hydra against RDP</em></p>
 <blockquote>
 <p>① The Hydra RDP command.</p>
@@ -612,13 +613,13 @@ sudo tail -f /var/ossec/logs/active-responses.log
 &lt;/active-response&gt;
 </code></pre>
 <p><code>win_route-null</code> adds a <strong>null route</strong> on the Windows machine so traffic to/from the attacker IP is dropped. Restart the manager again, then <strong>re-run Hydra</strong>.</p>
-<p><img alt="Figure 4.8 - Dashboard - RDP brute-force detection" src="images/task4_08_dashboard-rule-60204.png" /></p>
+<p><img alt="Figure 4.8 - Dashboard - RDP brute-force detection" src="images/task4_08_dashboard-rule-60204.webp" /></p>
 <p><em>Figure 4.8 - Dashboard - RDP brute-force detection</em></p>
 <blockquote>
 <p>① <strong>1,331 events</strong> in the selected time window for the Windows agent (mostly rule 60122 <em>Logon Failure - Unknown user or bad password</em>).</p>
 <p>② Rule <strong>60204</strong> - <em>Multiple Windows Logon Failures</em> (level 10): the brute-force detection.</p>
 </blockquote>
-<p><img alt="Figure 4.9 - Dashboard - RDP active response" src="images/task4_09_dashboard-route-null-block.png" /></p>
+<p><img alt="Figure 4.9 - Dashboard - RDP active response" src="images/task4_09_dashboard-route-null-block.webp" /></p>
 <p><em>Figure 4.9 - Dashboard - RDP active response</em></p>
 <blockquote>
 <p>① Rule <strong>655</strong> <em>Host Blocked by route-null Active Response</em> - the automatic block.</p>
@@ -705,19 +706,19 @@ sudo tail -f /var/ossec/logs/active-responses.log
 <p><strong>Event Viewer → Windows Logs → Security</strong> → <strong>Event ID 6416</strong> <em>"A new external device was recognized by the system."</em></p>
 <h3 id="step-3-check-wazuh">Step 3 - Check Wazuh</h3>
 <p>In the agent's events look for <strong>rule 60227</strong> <em>(A new external device was recognized by the system, level 8)</em>.</p>
-<p><img alt="Figure 5.1 - Enable PnP auditing" src="images/task5_01_enable-pnp-auditing.png" /></p>
+<p><img alt="Figure 5.1 - Enable PnP auditing" src="images/task5_01_enable-pnp-auditing.webp" /></p>
 <p><em>Figure 5.1 - Enable PnP auditing</em></p>
 <blockquote>
 <p>① The <code>auditpol</code> command.</p>
 <p>② Success message.</p>
 </blockquote>
-<p><img alt="Figure 5.2 - Event Viewer - Event ID 6416" src="images/task5_02_event-viewer-6416.png" /></p>
+<p><img alt="Figure 5.2 - Event Viewer - Event ID 6416" src="images/task5_02_event-viewer-6416.webp" /></p>
 <p><em>Figure 5.2 - Event Viewer - Event ID 6416</em></p>
 <blockquote>
 <p>① Rows with <strong>Event ID 6416</strong> - <em>Plug and Play Events</em>.</p>
 <p>② Detail pane: the <strong>Device Name</strong> of the USB drive (hidden in this version).</p>
 </blockquote>
-<p><img alt="Figure 5.3 - Wazuh dashboard - rule 60227" src="images/task5_03_dashboard-rule-60227.png" /></p>
+<p><img alt="Figure 5.3 - Wazuh dashboard - rule 60227" src="images/task5_03_dashboard-rule-60227.webp" /></p>
 <p><em>Figure 5.3 - Wazuh dashboard - rule 60227</em></p>
 <blockquote>
 <p>① Eight <strong>rule 60227</strong> (level 8) alerts - one per recognised device event.</p>
@@ -730,7 +731,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 sudo systemctl enable --now wazuh-agent
 </code></pre>
 <p>It appears in the dashboard as agent <strong>kali (ID 004)</strong>.</p>
-<p><img alt="Figure 5.4 - Agents list" src="images/task5_04_linux-agent-registered.png" /></p>
+<p><img alt="Figure 5.4 - Agents list" src="images/task5_04_linux-agent-registered.webp" /></p>
 <p><em>Figure 5.4 - Agents list</em></p>
 <blockquote>
 <p>① Agent <strong>kali (004)</strong> registered. Right after registration it shows <em>never connected</em> until the agent service starts and connects - the alerts in Figure 5.6 prove it did.</p>
@@ -739,14 +740,14 @@ sudo systemctl enable --now wazuh-agent
 <h3 id="step-5-plug-unplug-a-usb-device-and-confirm-at-kernel-level">Step 5 - Plug / unplug a USB device and confirm at kernel level</h3>
 <pre><code class="language-bash">sudo journalctl -k | grep -i usb
 </code></pre>
-<p><img alt="Figure 5.5 - Kernel log" src="images/task5_05_linux-kernel-log.png" /></p>
+<p><img alt="Figure 5.5 - Kernel log" src="images/task5_05_linux-kernel-log.webp" /></p>
 <p><em>Figure 5.5 - Kernel log</em></p>
 <blockquote>
 <p>① The kernel logs the USB event (<code>usb 1-2: USB disconnect</code>).</p>
 </blockquote>
 <h3 id="step-6-check-wazuh">Step 6 - Check Wazuh</h3>
 <p>Select the <code>kali</code> agent and search <code>usb</code>.</p>
-<p><img alt="Figure 5.6 - Dashboard - Linux USB alerts" src="images/task5_06_dashboard-usb-rules-81101-81102.png" /></p>
+<p><img alt="Figure 5.6 - Dashboard - Linux USB alerts" src="images/task5_06_dashboard-usb-rules-81101-81102.webp" /></p>
 <p><em>Figure 5.6 - Dashboard - Linux USB alerts</em></p>
 <blockquote>
 <p>① Rules <strong>81101</strong> <em>Attached USB Storage</em> and <strong>81102</strong> <em>USB device disconnected</em> (level 3).</p>

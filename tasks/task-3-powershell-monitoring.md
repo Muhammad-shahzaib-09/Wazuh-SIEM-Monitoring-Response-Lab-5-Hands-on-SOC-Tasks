@@ -53,19 +53,19 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 
 ## 5. Evidence & what to look for
 
-![Figure 3.1 - Group Policy - Script Block Logging](../images/task3_01_gpo-script-block-logging.png)
+![Figure 3.1 - Group Policy - Script Block Logging](../images/task3_01_gpo-script-block-logging.webp)
 
 *Figure 3.1 - Group Policy - Script Block Logging*
 
 > ① The policy radio button is set to **Enabled**.
 
-![Figure 3.2 - `gpupdate /force`](../images/task3_02_gpupdate.png)
+![Figure 3.2 - `gpupdate /force`](../images/task3_02_gpupdate.webp)
 
 *Figure 3.2 - `gpupdate /force`*
 
 > ① Computer **and** User policy updated successfully.
 
-![Figure 3.3 - Test command in PowerShell](../images/task3_03_test-command.png)
+![Figure 3.3 - Test command in PowerShell](../images/task3_03_test-command.webp)
 
 *Figure 3.3 - Test command in PowerShell*
 
@@ -73,7 +73,7 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 >
 > ② Its output - proof the command ran.
 
-![Figure 3.4 - Event Viewer - Event ID 4104](../images/task3_04_event-viewer-4104.png)
+![Figure 3.4 - Event Viewer - Event ID 4104](../images/task3_04_event-viewer-4104.webp)
 
 *Figure 3.4 - Event Viewer - Event ID 4104*
 
@@ -81,7 +81,7 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 >
 > ② Detail pane: *Event ID 4104 - Creating Scriptblock text* (the account name is hidden).
 
-![Figure 3.5 - Agent configuration](../images/task3_05_agent-config-powershell.png)
+![Figure 3.5 - Agent configuration](../images/task3_05_agent-config-powershell.webp)
 
 *Figure 3.5 - Agent configuration*
 
@@ -89,7 +89,7 @@ In the dashboard search for `4104` / look for **rule 91816** *(Powershell script
 >
 > ② The new **PowerShell** `<localfile>` block - both use `eventchannel`.
 
-![Figure 3.6 - Wazuh dashboard](../images/task3_06_dashboard-powershell-alerts.png)
+![Figure 3.6 - Wazuh dashboard](../images/task3_06_dashboard-powershell-alerts.webp)
 
 *Figure 3.6 - Wazuh dashboard*
 

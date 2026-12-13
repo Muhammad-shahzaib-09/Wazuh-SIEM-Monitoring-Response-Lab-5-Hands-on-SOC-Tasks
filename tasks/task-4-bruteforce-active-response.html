@@ -12,6 +12,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
 .sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+@media print{.bar,.sub{display:none}body{background:#fff;color:#000}
 hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div><div class="sub"><a href="task-1-abuseipdb-integration.html">Task 1</a><a href="task-2-sysmon-monitoring.html">Task 2</a><a href="task-3-powershell-monitoring.html">Task 3</a><a href="task-4-bruteforce-active-response.html" class="on">Task 4</a><a href="task-5-usb-detection.html">Task 5</a></div>
 <article><h1 id="task-4-ssh-rdp-brute-force-detection-and-automatic-blocking-active-response">Task 4 - SSH &amp; RDP Brute-Force Detection and Automatic Blocking (Active Response)</h1>
 <table>
@@ -84,30 +85,30 @@ sudo tail -f /var/ossec/logs/active-responses.log
 </code></pre>
 <p><strong>Expected:</strong> rule <strong>5712</strong> (level 10), then <code>firewall-drop add</code>, and exactly 180 s later <code>firewall-drop delete</code>.</p>
 <h3 id="evidence-ssh">Evidence - SSH</h3>
-<p><img alt="Figure 4.1 - Active-response block in ossec.conf" src="../images/task4_01_active-response-config.png" /></p>
+<p><img alt="Figure 4.1 - Active-response block in ossec.conf" src="../images/task4_01_active-response-config.webp" /></p>
 <p><em>Figure 4.1 - Active-response block in ossec.conf</em></p>
 <blockquote>
 <p>① The <code>&lt;active-response&gt;</code> block for rules <code>5712,5763</code> with a 180-second timeout. <em>(The AbuseIPDB API key above it from Task 1 is hidden.)</em></p>
 </blockquote>
-<p><img alt="Figure 4.2 - Hydra against SSH" src="../images/task4_02_hydra-ssh.png" /></p>
+<p><img alt="Figure 4.2 - Hydra against SSH" src="../images/task4_02_hydra-ssh.webp" /></p>
 <p><em>Figure 4.2 - Hydra against SSH</em></p>
 <blockquote>
 <p>① The Hydra command (8 passwords, 4 parallel tasks).</p>
 <p>② Result: <code>0 valid password found</code> - the attack failed, but it was <strong>detected</strong>.</p>
 </blockquote>
-<p><img alt="Figure 4.3 - Alert and active-response log" src="../images/task4_03_ssh-alert-and-active-response-log.png" /></p>
+<p><img alt="Figure 4.3 - Alert and active-response log" src="../images/task4_03_ssh-alert-and-active-response-log.webp" /></p>
 <p><em>Figure 4.3 - Alert and active-response log</em></p>
 <blockquote>
 <p>① Rule <strong>5712</strong> in <code>alerts.json</code>.</p>
 <p>② <em>Host Blocked by firewall-drop Active Response</em> entry (followed later by the unblock).</p>
 </blockquote>
-<p><img alt="Figure 4.4 - Dashboard - rule 5712" src="../images/task4_04_dashboard-rule-5712.png" /></p>
+<p><img alt="Figure 4.4 - Dashboard - rule 5712" src="../images/task4_04_dashboard-rule-5712.webp" /></p>
 <p><em>Figure 4.4 - Dashboard - rule 5712</em></p>
 <blockquote>
 <p>① The <strong>level 10</strong> alert <em>sshd: brute force trying to get access to the system. Non existent user.</em></p>
 <p>② Search filter <code>rule.id: 5712</code>.</p>
 </blockquote>
-<p><img alt="Figure 4.5 - Dashboard - active response events" src="../images/task4_05_dashboard-active-response-ssh.png" /></p>
+<p><img alt="Figure 4.5 - Dashboard - active response events" src="../images/task4_05_dashboard-active-response-ssh.webp" /></p>
 <p><em>Figure 4.5 - Dashboard - active response events</em></p>
 <blockquote>
 <p>① Rule <strong>651</strong> <em>Host Blocked by firewall-drop</em> and rule <strong>652</strong> <em>Host Unblocked</em> - the block and the automatic release.</p>
@@ -115,7 +116,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 <h2 id="5-part-b-rdp-brute-force">5. Part B - RDP brute-force</h2>
 <h3 id="step-6-enable-remote-desktop-on-the-windows-endpoint">Step 6 - Enable Remote Desktop on the Windows endpoint</h3>
 <p><strong>Settings → System → Remote Desktop → On</strong> (port 3389; leaving <em>Network Level Authentication</em> enabled is recommended).</p>
-<p><img alt="Figure 4.6 - Remote Desktop enabled" src="../images/task4_06_rdp-enabled.png" /></p>
+<p><img alt="Figure 4.6 - Remote Desktop enabled" src="../images/task4_06_rdp-enabled.webp" /></p>
 <p><em>Figure 4.6 - Remote Desktop enabled</em></p>
 <blockquote>
 <p>① Remote Desktop switched <strong>On</strong>.</p>
@@ -125,7 +126,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 <pre><code class="language-bash">hydra -l fakeuser -P small.txt rdp://&lt;WINDOWS_AGENT_IP&gt;
 </code></pre>
 <p>Hydra warns that RDP dislikes many parallel connections (use <code>-t 1</code>-<code>4</code>) and that its RDP module is experimental - expected.</p>
-<p><img alt="Figure 4.7 - Hydra against RDP" src="../images/task4_07_hydra-rdp.png" /></p>
+<p><img alt="Figure 4.7 - Hydra against RDP" src="../images/task4_07_hydra-rdp.webp" /></p>
 <p><em>Figure 4.7 - Hydra against RDP</em></p>
 <blockquote>
 <p>① The Hydra RDP command.</p>
@@ -140,13 +141,13 @@ sudo tail -f /var/ossec/logs/active-responses.log
 &lt;/active-response&gt;
 </code></pre>
 <p><code>win_route-null</code> adds a <strong>null route</strong> on the Windows machine so traffic to/from the attacker IP is dropped. Restart the manager again, then <strong>re-run Hydra</strong>.</p>
-<p><img alt="Figure 4.8 - Dashboard - RDP brute-force detection" src="../images/task4_08_dashboard-rule-60204.png" /></p>
+<p><img alt="Figure 4.8 - Dashboard - RDP brute-force detection" src="../images/task4_08_dashboard-rule-60204.webp" /></p>
 <p><em>Figure 4.8 - Dashboard - RDP brute-force detection</em></p>
 <blockquote>
 <p>① <strong>1,331 events</strong> in the selected time window for the Windows agent (mostly rule 60122 <em>Logon Failure - Unknown user or bad password</em>).</p>
 <p>② Rule <strong>60204</strong> - <em>Multiple Windows Logon Failures</em> (level 10): the brute-force detection.</p>
 </blockquote>
-<p><img alt="Figure 4.9 - Dashboard - RDP active response" src="../images/task4_09_dashboard-route-null-block.png" /></p>
+<p><img alt="Figure 4.9 - Dashboard - RDP active response" src="../images/task4_09_dashboard-route-null-block.webp" /></p>
 <p><em>Figure 4.9 - Dashboard - RDP active response</em></p>
 <blockquote>
 <p>① Rule <strong>655</strong> <em>Host Blocked by route-null Active Response</em> - the automatic block.</p>

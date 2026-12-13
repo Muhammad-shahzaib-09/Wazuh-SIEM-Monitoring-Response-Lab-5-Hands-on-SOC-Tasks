@@ -34,7 +34,7 @@ auditpol /set /subcategory:"Plug and Play Events" /success:enable
 ### Step 3 - Check Wazuh
 In the agent's events look for **rule 60227** *(A new external device was recognized by the system, level 8)*.
 
-![Figure 5.1 - Enable PnP auditing](../images/task5_01_enable-pnp-auditing.png)
+![Figure 5.1 - Enable PnP auditing](../images/task5_01_enable-pnp-auditing.webp)
 
 *Figure 5.1 - Enable PnP auditing*
 
@@ -42,7 +42,7 @@ In the agent's events look for **rule 60227** *(A new external device was recogn
 >
 > ② Success message.
 
-![Figure 5.2 - Event Viewer - Event ID 6416](../images/task5_02_event-viewer-6416.png)
+![Figure 5.2 - Event Viewer - Event ID 6416](../images/task5_02_event-viewer-6416.webp)
 
 *Figure 5.2 - Event Viewer - Event ID 6416*
 
@@ -50,7 +50,7 @@ In the agent's events look for **rule 60227** *(A new external device was recogn
 >
 > ② Detail pane: the **Device Name** of the USB drive (hidden in this version).
 
-![Figure 5.3 - Wazuh dashboard - rule 60227](../images/task5_03_dashboard-rule-60227.png)
+![Figure 5.3 - Wazuh dashboard - rule 60227](../images/task5_03_dashboard-rule-60227.webp)
 
 *Figure 5.3 - Wazuh dashboard - rule 60227*
 
@@ -69,7 +69,7 @@ sudo systemctl enable --now wazuh-agent
 ```
 It appears in the dashboard as agent **kali (ID 004)**.
 
-![Figure 5.4 - Agents list](../images/task5_04_linux-agent-registered.png)
+![Figure 5.4 - Agents list](../images/task5_04_linux-agent-registered.webp)
 
 *Figure 5.4 - Agents list*
 
@@ -82,7 +82,7 @@ It appears in the dashboard as agent **kali (ID 004)**.
 ```bash
 sudo journalctl -k | grep -i usb
 ```
-![Figure 5.5 - Kernel log](../images/task5_05_linux-kernel-log.png)
+![Figure 5.5 - Kernel log](../images/task5_05_linux-kernel-log.webp)
 
 *Figure 5.5 - Kernel log*
 
@@ -92,7 +92,7 @@ sudo journalctl -k | grep -i usb
 ### Step 6 - Check Wazuh
 Select the `kali` agent and search `usb`.
 
-![Figure 5.6 - Dashboard - Linux USB alerts](../images/task5_06_dashboard-usb-rules-81101-81102.png)
+![Figure 5.6 - Dashboard - Linux USB alerts](../images/task5_06_dashboard-usb-rules-81101-81102.webp)
 
 *Figure 5.6 - Dashboard - Linux USB alerts*
 

@@ -87,7 +87,7 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i "<first-octets-of-t
 
 ## 5. Evidence & what to look for
 
-![Figure 1.1 - Test trigger and alert enrichment (terminal)](../images/task1_01_test-trigger-and-enrichment.png)
+![Figure 1.1 - Test trigger and alert enrichment (terminal)](../images/task1_01_test-trigger-and-enrichment.webp)
 
 *Figure 1.1 - Test trigger and alert enrichment (terminal)*
 
@@ -97,7 +97,7 @@ sudo tail -n 50 /var/ossec/logs/alerts/alerts.json | grep -i "<first-octets-of-t
 >
 > ③ `integratord` log line confirming **`Enabling integration for: 'custom-abuseipdb'`**.
 
-![Figure 1.2 - Wazuh dashboard - enriched alert](../images/task1_02_dashboard-rule-100200.png)
+![Figure 1.2 - Wazuh dashboard - enriched alert](../images/task1_02_dashboard-rule-100200.webp)
 
 *Figure 1.2 - Wazuh dashboard - enriched alert*
 

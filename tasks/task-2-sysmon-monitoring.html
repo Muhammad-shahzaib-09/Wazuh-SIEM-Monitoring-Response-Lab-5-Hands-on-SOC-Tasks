@@ -12,6 +12,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
 table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
 blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
 .sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+@media print{.bar,.sub{display:none}body{background:#fff;color:#000}
 hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div><div class="sub"><a href="task-1-abuseipdb-integration.html">Task 1</a><a href="task-2-sysmon-monitoring.html" class="on">Task 2</a><a href="task-3-powershell-monitoring.html">Task 3</a><a href="task-4-bruteforce-active-response.html">Task 4</a><a href="task-5-usb-detection.html">Task 5</a></div>
 <article><h1 id="task-2-monitor-windows-sysmon-events-with-wazuh">Task 2 - Monitor Windows Sysmon Events with Wazuh</h1>
 <table>
@@ -79,22 +80,22 @@ hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><d
 </code></pre>
 <p>Open <strong>Threat Hunting → Events</strong> for the agent. In this lab <strong>45 Sysmon-derived alerts</strong> appeared (rule IDs <strong>92031, 92205, 92066, 92021</strong>).</p>
 <h2 id="5-evidence-what-to-look-for">5. Evidence &amp; what to look for</h2>
-<p><img alt="Figure 2.1 - Sysmon installation in PowerShell" src="../images/task2_01_sysmon-install.png" /></p>
+<p><img alt="Figure 2.1 - Sysmon installation in PowerShell" src="../images/task2_01_sysmon-install.webp" /></p>
 <p><em>Figure 2.1 - Sysmon installation in PowerShell</em></p>
 <blockquote>
 <p>① <code>Sysmon service installed and started successfully.</code> - driver <code>SysmonDrv</code> and service <code>sysmon64</code> are running.</p>
 </blockquote>
-<p><img alt="Figure 2.2 - Local Event Viewer - Sysmon/Operational" src="../images/task2_02_event-viewer-sysmon.png" /></p>
+<p><img alt="Figure 2.2 - Local Event Viewer - Sysmon/Operational" src="../images/task2_02_event-viewer-sysmon.webp" /></p>
 <p><em>Figure 2.2 - Local Event Viewer - Sysmon/Operational</em></p>
 <blockquote>
 <p>① Events with <strong>Source = Sysmon</strong>: Event ID <strong>13</strong> (registry value set), <strong>1</strong> (process create), <strong>22</strong> (DNS query), <strong>4/16</strong> (service/config state).</p>
 </blockquote>
-<p><img alt="Figure 2.3 - Agent log (ossec.log)" src="../images/task2_03_agent-log-sysmon-channel.png" /></p>
+<p><img alt="Figure 2.3 - Agent log (ossec.log)" src="../images/task2_03_agent-log-sysmon-channel.webp" /></p>
 <p><em>Figure 2.3 - Agent log (<code>ossec.log</code>)</em></p>
 <blockquote>
 <p>① The agent confirms it is <strong>analyzing</strong> <code>Microsoft-Windows-Sysmon/Operational</code>.</p>
 </blockquote>
-<p><img alt="Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts" src="../images/task2_04_dashboard-sysmon-alerts.png" /></p>
+<p><img alt="Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts" src="../images/task2_04_dashboard-sysmon-alerts.webp" /></p>
 <p><em>Figure 2.4 - Wazuh dashboard - 45 Sysmon-derived alerts</em></p>
 <blockquote>
 <p>① <strong>45 hits</strong> for the Windows agent; look at the <code>rule.id</code> column: 92031 <em>Discovery activity executed</em>, 92205 <em>PowerShell process created an executable file in Windows root folder</em>, 92066 <em>binary in a suspicious location launched by powershell.exe</em>, 92021 <em>Powershell was used to delete files or directories</em>.</p>

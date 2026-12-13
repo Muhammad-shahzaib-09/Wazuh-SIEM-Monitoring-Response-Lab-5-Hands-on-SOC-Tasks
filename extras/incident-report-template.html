@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analyst Notes - MITRE Coverage, Limits and Incident Report Template · Wazuh SIEM Lab</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>:root{--bg:#0b1220;--card:#111a2e;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}.bar{position:sticky;top:0;display:flex;gap:16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar b{margin-right:auto}.bar a{text-decoration:none}.bar button{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer}
+article{max-width:880px;margin:auto;padding:20px 20px 70px}h1{font-size:32px;line-height:1.2}h2{margin-top:38px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;display:block;margin:14px 0 4px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
+blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+.sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+@media print{.bar,.sub{display:none}body{background:#fff;color:#000}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+<article><h1 id="analyst-notes-mitre-coverage-limits-and-incident-report-template">Analyst Notes - MITRE Coverage, Limits and Incident Report Template</h1>
+<h2 id="1-mitre-attck-coverage-of-this-lab">1. MITRE ATT&amp;CK coverage of this lab</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Technique</th>
+<th>Tactic</th>
+<th>What Wazuh showed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 4 (SSH)</td>
+<td>T1110.001 Password Guessing</td>
+<td>Credential Access</td>
+<td>rules 5710, 5712</td>
+</tr>
+<tr>
+<td>4 (RDP)</td>
+<td>T1110 Brute Force · T1021.001 Remote Services: RDP</td>
+<td>Credential Access · Lateral Movement</td>
+<td>rules 60122, 60204</td>
+</tr>
+<tr>
+<td>3</td>
+<td>T1059.001 PowerShell</td>
+<td>Execution</td>
+<td>rule 91816, Event 4104</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Process, registry and DNS telemetry</td>
+<td>Discovery / Execution</td>
+<td>rules 92031, 92205, 92066, 92021</td>
+</tr>
+<tr>
+<td>5</td>
+<td>T1200 Hardware Additions · T1052.001 Exfiltration over USB</td>
+<td>Initial Access · Exfiltration</td>
+<td>rules 60227, 81101, 81102</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-known-limits-of-this-lab-honest-tuning-notes">2. Known limits of this lab (honest tuning notes)</h2>
+<ul>
+<li><strong>AbuseIPDB skips private IPs.</strong> Attacks from the Kali VM (private address) are never scored; Task 1 needed a real public test IP.</li>
+<li><strong>Active Response is time-limited.</strong> The 180 s timeout is for safety in a lab; production needs a longer block plus an allow-list.</li>
+<li><strong>PowerShell 4104 is noisy.</strong> The console's own <code>prompt</code> function logs constantly; tuning is needed before alerting on it.</li>
+<li><strong>Rule 5712 needs a non-existent user.</strong> Password guessing for a real account is covered by a different rule (5763), which is why both are listed.</li>
+<li><strong>Sysmon rules also fire on admin work.</strong> Discovery alerts are normal for a lab administrator, so they need baselining.</li>
+</ul>
+<h2 id="3-incident-report-template">3. Incident report template</h2>
+<p>Copy this for any alert you investigate.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Your notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incident title</td>
+<td>e.g. SSH brute force against wazuh-server</td>
+</tr>
+<tr>
+<td>Detected by</td>
+<td>rule ID, level, dashboard link or screenshot</td>
+</tr>
+<tr>
+<td>First / last seen</td>
+<td>timestamps (UTC)</td>
+</tr>
+<tr>
+<td>Affected asset</td>
+<td>hostname, agent ID, IP</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>attacker IP, reputation (AbuseIPDB score, if public)</td>
+</tr>
+<tr>
+<td>What happened</td>
+<td>2-3 plain sentences</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>alert JSON excerpt, log lines, screenshots</td>
+</tr>
+<tr>
+<td>MITRE technique</td>
+<td>ID and name</td>
+</tr>
+<tr>
+<td>Severity and why</td>
+<td>low / medium / high with a reason</td>
+</tr>
+<tr>
+<td>Action taken</td>
+<td>automatic (Active Response) and manual steps</td>
+</tr>
+<tr>
+<td>Containment verified</td>
+<td>how you confirmed the block or fix</td>
+</tr>
+<tr>
+<td>False positive?</td>
+<td>yes / no and why</td>
+</tr>
+<tr>
+<td>Lessons / tuning</td>
+<td>what rule or config you would change</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-worked-outline-ssh-brute-force-task-4">4. Worked outline: SSH brute force (Task 4)</h2>
+<p>Only facts from this lab are filled in. Add your own timestamps and screenshots.
+- <strong>Detected by:</strong> rule 5712, level 10, <em>sshd: brute force trying to get access to the system. Non existent user.</em>
+- <strong>Source:</strong> Kali VM running Hydra with 8 passwords against a fake user.
+- <strong>Response:</strong> Active Response <code>firewall-drop</code> blocked the source (rule 651) and released it automatically after 180 s (rule 652).
+- <strong>Result:</strong> Hydra reported <em>0 valid passwords found</em>, so the attack failed.
+- <strong>Improvement:</strong> add an allow-list for admin IPs and a longer production timeout.</p>
+<hr />
+<p><a href="../README.html">🏠 Back to README</a> · <a href="advanced-tasks.html">Advanced tasks</a></p></article><script>var r=document.documentElement;try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light'}catch(e){}
+document.getElementById('t').onclick=function(){var v=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}}</script></body></html>

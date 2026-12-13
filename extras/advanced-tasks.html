@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced Tasks 6-9 - Practice Extensions · Wazuh SIEM Lab</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>:root{--bg:#0b1220;--card:#111a2e;--tx:#e6edf7;--mut:#93a4c0;--ac:#38bdf8;--bd:#223252;--code:#0a101d}
+:root[data-theme=light]{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#55678a;--ac:#0369a1;--bd:#d5deec;--code:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+a{color:var(--ac)}.bar{position:sticky;top:0;display:flex;gap:16px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);z-index:5}
+.bar b{margin-right:auto}.bar a{text-decoration:none}.bar button{background:var(--bg);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:3px 10px;cursor:pointer}
+article{max-width:880px;margin:auto;padding:20px 20px 70px}h1{font-size:32px;line-height:1.2}h2{margin-top:38px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+img{max-width:100%;height:auto;border:1px solid var(--bd);border-radius:10px;display:block;margin:14px 0 4px}
+pre{background:var(--code);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 6px;border-radius:5px}pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;margin:14px 0}th,td{border:1px solid var(--bd);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--card)}
+blockquote{margin:8px 0 18px;padding:8px 16px;border-left:4px solid #f59e0b;background:var(--card);border-radius:0 8px 8px 0;color:var(--mut)}blockquote p{margin:6px 0}
+.sub{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-bottom:1px solid var(--bd)}.sub a{padding:3px 12px;border:1px solid var(--bd);border-radius:99px;text-decoration:none;font-size:14px}.sub a.on{background:var(--ac);color:#04121f;border-color:var(--ac)}
+@media print{.bar,.sub{display:none}body{background:#fff;color:#000}
+hr{border:0;border-top:1px solid var(--bd);margin:30px 0}</style></head><body><div class="bar"><b>🛡️ Wazuh SIEM Lab</b><a href="../index.html">← Home</a><a href="../index.html#tasks">Tasks</a><button id="t">🌓</button></div>
+<article><h1 id="advanced-tasks-6-9-practice-extensions">Advanced Tasks 6-9 - Practice Extensions</h1>
+<blockquote>
+<p><strong>Status: practice extensions.</strong> The steps below follow Wazuh's documented behaviour but have <strong>not</strong> been run in this lab yet. Do each one in your own lab, check the result with your own screenshots and only then publish the evidence. Test every custom rule with <code>wazuh-logtest</code> first. Replace every placeholder (<code>YOUR_...</code>) with your own value and never commit real keys.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Level</th>
+<th>Rules you should see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>File Integrity Monitoring (FIM)</td>
+<td>⭐⭐</td>
+<td>554 file added · 550 changed · 553 deleted</td>
+</tr>
+<tr>
+<td>7</td>
+<td>VirusTotal integration on FIM events</td>
+<td>⭐⭐⭐</td>
+<td>87105 (positive detections)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Custom detection rules + allow-list</td>
+<td>⭐⭐⭐</td>
+<td>100210 encoded PowerShell, 100201 high AbuseIPDB score</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Send high-severity alerts to Slack</td>
+<td>⭐⭐</td>
+<td>any alert of level 10 or higher</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="task-6-file-integrity-monitoring-fim">Task 6 - File Integrity Monitoring (FIM)</h2>
+<p><strong>Goal:</strong> get an alert whenever a file in a watched folder is created, changed or deleted.
+<strong>Why it matters:</strong> FIM catches web-shells, tampered configs and ransomware-style mass changes.</p>
+<p><strong>Linux agent (Kali)</strong> - add inside <code>&lt;syscheck&gt;</code> in the agent's <code>/var/ossec/etc/ossec.conf</code>:</p>
+<pre><code class="language-xml">&lt;directories check_all=&quot;yes&quot; realtime=&quot;yes&quot;&gt;/home/kali/fim-test&lt;/directories&gt;
+</code></pre>
+<p><strong>Windows agent</strong> - add inside <code>&lt;syscheck&gt;</code> in <code>C:\Program Files (x86)\ossec-agent\ossec.conf</code>:</p>
+<pre><code class="language-xml">&lt;directories check_all=&quot;yes&quot; realtime=&quot;yes&quot;&gt;C:\Users\Public\fim-test&lt;/directories&gt;
+</code></pre>
+<p>Create the folder, restart the agent, then test:</p>
+<pre><code class="language-bash">mkdir -p /home/kali/fim-test &amp;&amp; sudo systemctl restart wazuh-agent
+echo &quot;hello&quot; &gt; /home/kali/fim-test/a.txt      # file added
+echo &quot;changed&quot; &gt;&gt; /home/kali/fim-test/a.txt   # file modified
+rm /home/kali/fim-test/a.txt                  # file deleted
+</code></pre>
+<p><strong>Verify:</strong> dashboard → <em>File Integrity Monitoring</em> for the agent, or search <code>rule.groups: syscheck</code>.</p>
+<p><strong>Evidence checklist:</strong> ☐ config block ☐ three alerts (added / modified / deleted) ☐ one diff view of a changed file</p>
+<hr />
+<h2 id="task-7-virustotal-on-fim-events">Task 7 - VirusTotal on FIM events</h2>
+<p><strong>Goal:</strong> every new or changed file in the FIM folder is looked up on VirusTotal automatically.
+<strong>Prerequisite:</strong> Task 6 and a free VirusTotal API key (free plan is rate limited, so keep the monitored folder small).</p>
+<p>On the <strong>manager</strong>, inside <code>&lt;ossec_config&gt;</code>:</p>
+<pre><code class="language-xml">&lt;integration&gt;
+  &lt;name&gt;virustotal&lt;/name&gt;
+  &lt;api_key&gt;YOUR_VIRUSTOTAL_API_KEY&lt;/api_key&gt;
+  &lt;group&gt;syscheck&lt;/group&gt;
+  &lt;alert_format&gt;json&lt;/alert_format&gt;
+&lt;/integration&gt;
+</code></pre>
+<pre><code class="language-bash">sudo /var/ossec/bin/wazuh-analysisd -t &amp;&amp; sudo systemctl restart wazuh-manager
+</code></pre>
+<p><strong>Test safely:</strong> drop the harmless <strong>EICAR</strong> test file (from eicar.org) into the monitored folder. It is an industry-standard antivirus test, not real malware. Some antivirus tools will quarantine it, so test in the lab VM only.</p>
+<p><strong>Verify:</strong> a VirusTotal alert with the number of engines that flagged the file.</p>
+<p><strong>Evidence checklist:</strong> ☐ integration block (key hidden) ☐ VirusTotal alert ☐ note the rate-limit behaviour you saw</p>
+<hr />
+<h2 id="task-8-custom-detection-rules-and-an-allow-list">Task 8 - Custom detection rules and an allow-list</h2>
+<p><strong>Goal:</strong> write your own detection and make sure trusted IPs are never blocked.</p>
+<h3 id="8a-encoded-powershell-sysmon-event-1">8A - Encoded PowerShell (Sysmon Event 1)</h3>
+<p>Attackers often hide commands with <code>powershell -enc &lt;base64&gt;</code>. The reference rule is in <a href="../configs/local_rules.xml"><code>configs/local_rules.xml</code></a> as <strong>rule 100210</strong> (level 12, MITRE T1059.001 / T1027).</p>
+<p>Test the rule logic first:</p>
+<pre><code class="language-bash">sudo /var/ossec/bin/wazuh-logtest
+</code></pre>
+<p>then run on the Windows endpoint (harmless, it only prints text):</p>
+<pre><code class="language-powershell">powershell -enc VwByAGkAdABlAC0ASABvAHMAdAAgACIAaABpACIA
+</code></pre>
+<p><strong>Verify:</strong> rule 100210 appears for that process-creation event. Tune the regex if it misses or over-matches.</p>
+<h3 id="8b-high-abuseipdb-score">8B - High AbuseIPDB score</h3>
+<p>Rule <strong>100201</strong> (already in <code>local_rules.xml</code>) raises the level to 10 when the abuse score is 50 or more. Test by temporarily lowering the score threshold in the regex, or with a known-bad public IP from AbuseIPDB's own documentation.</p>
+<h3 id="8c-allow-list-for-active-response">8C - Allow-list for Active Response</h3>
+<p>In the manager <code>ossec.conf</code>:</p>
+<pre><code class="language-xml">&lt;global&gt;
+  &lt;white_list&gt;ADMIN_IP_HERE&lt;/white_list&gt;
+&lt;/global&gt;
+</code></pre>
+<p>IPs listed here are never blocked by Active Response. Restart the manager, then run Hydra from that IP and confirm <strong>no</strong> block (651) appears.</p>
+<p><strong>Evidence checklist:</strong> ☐ <code>wazuh-logtest</code> output ☐ alert 100210 ☐ before/after of the allow-list test</p>
+<hr />
+<h2 id="task-9-send-high-severity-alerts-to-slack">Task 9 - Send high-severity alerts to Slack</h2>
+<p><strong>Goal:</strong> get a message in Slack whenever a level 10+ alert fires, the way real SOC teams get paged.</p>
+<p>Create a Slack <em>Incoming Webhook</em>, then on the manager:</p>
+<pre><code class="language-xml">&lt;integration&gt;
+  &lt;name&gt;slack&lt;/name&gt;
+  &lt;hook_url&gt;YOUR_SLACK_WEBHOOK_URL&lt;/hook_url&gt;
+  &lt;level&gt;10&lt;/level&gt;
+  &lt;alert_format&gt;json&lt;/alert_format&gt;
+&lt;/integration&gt;
+</code></pre>
+<p>Restart the manager and repeat the Task 4 Hydra test. <strong>Verify:</strong> a Slack message for rule 5712 / 60204. Treat the webhook URL like a password.</p>
+<p><strong>Evidence checklist:</strong> ☐ integration block (URL hidden) ☐ Slack message screenshot</p>
+<hr />
+<p><a href="../README.html">🏠 Back to README</a> · <a href="incident-report-template.html">Incident report template</a></p></article><script>var r=document.documentElement;try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s;else if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light'}catch(e){}
+document.getElementById('t').onclick=function(){var v=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=v;try{localStorage.setItem('theme',v)}catch(e){}}</script></body></html>

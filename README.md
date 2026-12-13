@@ -6,7 +6,7 @@ A hands-on, **reproducible** SOC lab built with **Wazuh**. Five tasks take you f
 
 Completed as part of the **PSEB Digital Security & Cybersecurity** programme (Lahore).
 
-🌐 **Live interactive page:** `https://YOUR-USERNAME.github.io/wazuh-siem-lab/` *(replace with your own GitHub username after enabling Pages)*
+🌐 **Live interactive page:** **[https://muhammad-shahzaib-09.github.io/wazuh-sime/](https://muhammad-shahzaib-09.github.io/wazuh-sime/)**
 
 ## 📚 Tasks
 
@@ -17,6 +17,8 @@ Completed as part of the **PSEB Digital Security & Cybersecurity** programme (La
 | 3 | Monitor **PowerShell** activity (Event 4104) | ⭐ | [tasks/task-3-powershell-monitoring.md](tasks/task-3-powershell-monitoring.md) |
 | 4 | **SSH & RDP brute-force** detection + Active Response | ⭐⭐⭐ | [tasks/task-4-bruteforce-active-response.md](tasks/task-4-bruteforce-active-response.md) |
 | 5 | **USB device** detection (Windows + Linux) | ⭐⭐ | [tasks/task-5-usb-detection.md](tasks/task-5-usb-detection.md) |
+
+🧪 **Extra practice:** [Advanced tasks 6-9 (FIM, VirusTotal, custom rules, Slack)](extras/advanced-tasks.md) · [MITRE coverage and incident template](extras/incident-report-template.md)
 
 📄 **Everything in one file:** [Wazuh-SIEM-Lab_COMPLETE-REPORT.md](Wazuh-SIEM-Lab_COMPLETE-REPORT.md) (also as [PDF](Wazuh-SIEM-Lab_COMPLETE-REPORT.pdf))
 
@@ -45,6 +47,7 @@ Completed as part of the **PSEB Digital Security & Cybersecurity** programme (La
 ├── index.html                                   ← interactive GitHub Pages site
 ├── README.md
 ├── Wazuh-SIEM-Lab_COMPLETE-REPORT.md / .pdf   ← all tasks combined
+├── extras/                                      ← advanced tasks, incident template
 ├── tasks/                                       ← one guide per task
 ├── configs/                                     ← reference configs & script (placeholders only)
 ├── images/                                      ← annotated, sanitised screenshots

@@ -61,13 +61,13 @@ sudo tail -f /var/ossec/logs/active-responses.log
 
 ### Evidence - SSH
 
-![Figure 4.1 - Active-response block in ossec.conf](../images/task4_01_active-response-config.png)
+![Figure 4.1 - Active-response block in ossec.conf](../images/task4_01_active-response-config.webp)
 
 *Figure 4.1 - Active-response block in ossec.conf*
 
 > ① The `<active-response>` block for rules `5712,5763` with a 180-second timeout. *(The AbuseIPDB API key above it from Task 1 is hidden.)*
 
-![Figure 4.2 - Hydra against SSH](../images/task4_02_hydra-ssh.png)
+![Figure 4.2 - Hydra against SSH](../images/task4_02_hydra-ssh.webp)
 
 *Figure 4.2 - Hydra against SSH*
 
@@ -75,7 +75,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 >
 > ② Result: `0 valid password found` - the attack failed, but it was **detected**.
 
-![Figure 4.3 - Alert and active-response log](../images/task4_03_ssh-alert-and-active-response-log.png)
+![Figure 4.3 - Alert and active-response log](../images/task4_03_ssh-alert-and-active-response-log.webp)
 
 *Figure 4.3 - Alert and active-response log*
 
@@ -83,7 +83,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 >
 > ② *Host Blocked by firewall-drop Active Response* entry (followed later by the unblock).
 
-![Figure 4.4 - Dashboard - rule 5712](../images/task4_04_dashboard-rule-5712.png)
+![Figure 4.4 - Dashboard - rule 5712](../images/task4_04_dashboard-rule-5712.webp)
 
 *Figure 4.4 - Dashboard - rule 5712*
 
@@ -91,7 +91,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 >
 > ② Search filter `rule.id: 5712`.
 
-![Figure 4.5 - Dashboard - active response events](../images/task4_05_dashboard-active-response-ssh.png)
+![Figure 4.5 - Dashboard - active response events](../images/task4_05_dashboard-active-response-ssh.webp)
 
 *Figure 4.5 - Dashboard - active response events*
 
@@ -103,7 +103,7 @@ sudo tail -f /var/ossec/logs/active-responses.log
 ### Step 6 - Enable Remote Desktop on the Windows endpoint
 **Settings → System → Remote Desktop → On** (port 3389; leaving *Network Level Authentication* enabled is recommended).
 
-![Figure 4.6 - Remote Desktop enabled](../images/task4_06_rdp-enabled.png)
+![Figure 4.6 - Remote Desktop enabled](../images/task4_06_rdp-enabled.webp)
 
 *Figure 4.6 - Remote Desktop enabled*
 
@@ -118,7 +118,7 @@ hydra -l fakeuser -P small.txt rdp://<WINDOWS_AGENT_IP>
 ```
 Hydra warns that RDP dislikes many parallel connections (use `-t 1`-`4`) and that its RDP module is experimental - expected.
 
-![Figure 4.7 - Hydra against RDP](../images/task4_07_hydra-rdp.png)
+![Figure 4.7 - Hydra against RDP](../images/task4_07_hydra-rdp.webp)
 
 *Figure 4.7 - Hydra against RDP*
 
@@ -138,7 +138,7 @@ Hydra warns that RDP dislikes many parallel connections (use `-t 1`-`4`) and tha
 ```
 `win_route-null` adds a **null route** on the Windows machine so traffic to/from the attacker IP is dropped. Restart the manager again, then **re-run Hydra**.
 
-![Figure 4.8 - Dashboard - RDP brute-force detection](../images/task4_08_dashboard-rule-60204.png)
+![Figure 4.8 - Dashboard - RDP brute-force detection](../images/task4_08_dashboard-rule-60204.webp)
 
 *Figure 4.8 - Dashboard - RDP brute-force detection*
 
@@ -146,7 +146,7 @@ Hydra warns that RDP dislikes many parallel connections (use `-t 1`-`4`) and tha
 >
 > ② Rule **60204** - *Multiple Windows Logon Failures* (level 10): the brute-force detection.
 
-![Figure 4.9 - Dashboard - RDP active response](../images/task4_09_dashboard-route-null-block.png)
+![Figure 4.9 - Dashboard - RDP active response](../images/task4_09_dashboard-route-null-block.webp)
 
 *Figure 4.9 - Dashboard - RDP active response*
 
