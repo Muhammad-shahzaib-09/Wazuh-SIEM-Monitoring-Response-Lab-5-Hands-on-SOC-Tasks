@@ -6,7 +6,7 @@ A hands-on, **reproducible** SOC lab built with **Wazuh**. Five tasks take you f
 
 Completed as part of the **PSEB Digital Security & Cybersecurity** programme (Lahore).
 
-🌐 **Live interactive page:** **[https://muhammad-shahzaib-09.github.io/wazuh-sime/](https://muhammad-shahzaib-09.github.io/wazuh-sime/)**
+🌐 **Live interactive page:** **[https://muhammad-shahzaib-09.github.io/wazuh-sime/](https://muhammad-shahzaib-09.github.io/Wazuh-SIEM-Monitoring-Response-Lab-5-Hands-on-SOC-Tasks/)**
 
 ## 📚 Tasks
 
